@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "model_id": "static_alphabet_base_v6",
+  "source_experiment": "static_multisession_v6_sweep/adaptive_35pct",
+  "decision_record": "reports/signer_independent_v12/REPORT.md",
+  "labels": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y"
+  ],
+  "dynamic_letters_excluded": [
+    "J",
+    "P",
+    "Z"
+  ],
+  "input": {
+    "name": "X",
+    "shape": [
+      1,
+      84
+    ],
+    "dtype": "float32",
+    "layout": "63 coordonnees hand_shape aplaties (21x3) puis 21 indicateurs de presence"
+  },
+  "normalization": {
+    "description": "hand = landmarks image MediaPipe (x,y normalises, z relatif). centered = hand - hand[0]. palm_scale = norme 2D de (hand[9].xy - hand[0].xy). hand_shape = centered / palm_scale. Rejeter la frame si palm_scale < 1e-6.",
+    "presence_mask": "1.0 pour chaque landmark fini, 0.0 sinon (coordonnees mises a 0)"
+  },
+  "onnx_sha256": "524d5f40e150c750487e80f62ca7571b65ad6c6f1970cecfa9cd6ea1961c81dc",
+  "onnx_size_bytes": 150509,
+  "export_parity_max_error": 8.344650268554688e-07,
+  "reference_scores": {
+    "data_val_dev_top1": 0.957,
+    "loso_cross_condition_top1": [
+      0.87,
+      0.826
+    ],
+    "signer_independent_v12_top1": 0.957,
+    "note": "Scores mono-signant + un signataire semi-independant. Pas une preuve de robustesse multi-population."
+  }
+}
