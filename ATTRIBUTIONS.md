@@ -34,7 +34,7 @@ si une image sans contrainte d'attribution est préférée.
 ## Modèle de reconnaissance des lettres
 
 - Réseau entraîné spécifiquement pour ce projet (scikit-learn → ONNX). Voir
-  [README.md](README.md) et [CLAUDE_IMPROVEMENTS.md](CLAUDE_IMPROVEMENTS.md).
+  [README.md](README.md) et [EXPERIMENTS.md](EXPERIMENTS.md).
   Les données d'entraînement ne sont pas redistribuées.
 
 ## Ressources écartées (non intégrées)

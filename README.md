@@ -45,7 +45,7 @@ The headline finding is **counter-intuitive**:
 
 > ⚠️ **Methodological honesty.** The test signer is *semi-independent* (they may have learned by copying the training style), n = 23 letters per person, so one error = 4.3 points. This is a prototype validated on two signers, not a multi-population guarantee. The three dynamic letters `J`, `P`, `Z` await a temporal model.
 
-The full V1 → V13 experiment log lives in **[CLAUDE_IMPROVEMENTS.md](CLAUDE_IMPROVEMENTS.md)**, with detailed reports (protocols, per-letter errors, charts) in **[`reports/`](reports/)**.
+The full V1 → V13 experiment log lives in **[EXPERIMENTS.md](EXPERIMENTS.md)**, with detailed reports (protocols, per-letter errors, charts) in **[`reports/`](reports/)**.
 
 ## 🧠 How it works
 

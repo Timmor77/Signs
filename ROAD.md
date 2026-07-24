@@ -565,7 +565,7 @@ Le détail des frames retenues est dans
 
 - Constat préalable : `Data_val` (23 images, consultées depuis la V1) ne peut
   plus départager deux variantes proches. Deux diagnostics chiffrés sont
-  consignés dans `CLAUDE_IMPROVEMENTS.md` : l'erreur `F → T` est un artefact
+  consignés dans `EXPERIMENTS.md` : l'erreur `F → T` est un artefact
   de frontière (le `F` externe est plus proche du `F` du train que du `T`), et
   53 des 70 poses synthétiques sont plus proches d'une autre classe réelle que
   de la leur, ce qui explique la régression de l'ablation V6.
@@ -787,7 +787,7 @@ Le détail des frames retenues est dans
 ## Prochaines actions
 
 Le plan détaillé des leviers sans nouvelle donnée est dans
-`CLAUDE_IMPROVEMENTS.md` ; toute sélection de modèle passe désormais par le
+`EXPERIMENTS.md` ; toute sélection de modèle passe désormais par le
 protocole LOSO (`ml/train_static_loso_v7.py`).
 
 1. enregistrer une session dédiée `unknown/no_hand` et gestes imparfaits ;

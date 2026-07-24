@@ -38,7 +38,3 @@ apps/web/qa/*.png
 # On ne versionne que la gouvernance du dataset, pas les catalogues fichier-à-fichier.
 /Data/manifests/*
 !/Data/manifests/dataset_registry.json
-
-# Configuration d'agent locale
-/.codex/
-.claude/settings.local.json

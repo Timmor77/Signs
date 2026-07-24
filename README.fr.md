@@ -45,7 +45,7 @@ Le résultat marquant est **contre-intuitif** :
 
 > ⚠️ **Honnêteté méthodologique.** Le signataire de test est *semi-indépendant* (il a pu apprendre en copiant le style d'entraînement), n = 23 lettres par personne, une erreur = 4,3 points. C'est un prototype validé sur deux signataires, pas une garantie multi-population. Les trois lettres dynamiques `J`, `P`, `Z` attendent un modèle temporel.
 
-Le récit complet des expériences V1 → V13 est dans **[CLAUDE_IMPROVEMENTS.md](CLAUDE_IMPROVEMENTS.md)** et les rapports détaillés (protocoles, erreurs par lettre, graphiques) dans **[`reports/`](reports/)**.
+Le récit complet des expériences V1 → V13 est dans **[EXPERIMENTS.md](EXPERIMENTS.md)** et les rapports détaillés (protocoles, erreurs par lettre, graphiques) dans **[`reports/`](reports/)**.
 
 ## 🧠 Comment ça marche
 

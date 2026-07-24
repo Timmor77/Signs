@@ -53,7 +53,7 @@ Erreurs vidéo de la variante `single` :
 3. **`T ↔ F` est systématique.** La paire apparaît dans les deux directions
    LOSO et sur `Data_val`. Ce n'est pas un artefact du petit jeu externe :
    c'est la cible prioritaire des features géométriques pouce/index
-   (levier n° 3 de `CLAUDE_IMPROVEMENTS.md`).
+   (levier n° 3 de `EXPERIMENTS.md`).
 4. **Bénéfice résiduel de l'ensemble : la calibration.** Sur `Data_val`,
    l'erreur `F → T` passe d'une confiance de 0,90 (`single`) à 0,67
    (`ensemble5_tta`). Aucune variante ne corrige l'erreur, mais l'ensemble la

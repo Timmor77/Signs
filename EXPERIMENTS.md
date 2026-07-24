@@ -1,7 +1,6 @@
-# Plan d'amélioration du modèle statique — analyse Claude (2026-07-15)
+# Plan d'amélioration du modèle statique (2026-07-15)
 
-Ce document s'adresse au propriétaire du projet et aux assistants (Claude,
-Codex). Il consigne l'analyse de l'état V6, deux diagnostics chiffrés
+Ce document consigne l'analyse de l'état V6, deux diagnostics chiffrés
 reproductibles, puis les leviers d'amélioration possibles **sans aucune
 nouvelle donnée** : uniquement `session_001`, `session_002_outdoor`,
 `Data_val` (23 captures externes) et les images synthétiques
