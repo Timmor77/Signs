@@ -75,6 +75,8 @@ Webcam ─▶ MediaPipe Hand Landmarker ─▶ 21 points 3D ─▶ normalisation
 Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js + npm.
 
 ```bash
+git clone https://github.com/Timmor77/Signes.git
+cd Signes
 uv sync
 cd apps/web && npm install && cd ../..
 ```

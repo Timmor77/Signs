@@ -200,7 +200,7 @@ function About({ onNavigate }) {
         </ul>
         <div className="about-actions">
           <button className="primary about-cta" onClick={() => onNavigate("camera")}><Camera size={19} weight="fill" /> Essayer la caméra <ArrowRight size={18} /></button>
-          <a className="ghost about-repo" href="https://github.com/" target="_blank" rel="noreferrer"><GithubLogo size={18} /> Code source</a>
+          <a className="ghost about-repo" href="https://github.com/Timmor77/Signes" target="_blank" rel="noreferrer"><GithubLogo size={18} /> Code source</a>
         </div>
       </div>
     </section>
