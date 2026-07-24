@@ -1,0 +1,138 @@
+Signs Personal Source-Available License
+Version 1.0
+
+Copyright (c) 2026 Timofei Amosov (@Timmor77). All rights reserved.
+
+This is NOT an open source licence as defined by the Open Source Initiative:
+it restricts commercial use. The source code is published for reading, study,
+learning and non-commercial reuse only.
+
+
+1. DEFINITIONS
+
+"The Software" means the source code, documentation, trained model artefacts
+and other material in this repository, EXCEPT the Third-Party Material listed
+in Section 6.
+
+"Licensor" means the copyright holder named above.
+
+"You" means any person or entity exercising the rights granted here.
+
+"Commercial Use" means any use that is primarily intended for or directed
+toward commercial advantage or monetary compensation. This includes, without
+limitation: selling or licensing the Software or a derivative of it; providing
+it as a paid or ad-supported product or service; using it in the internal
+operations of a for-profit organisation; and using it as a component of any
+offering for which payment, subscription or advertising revenue is received.
+
+Use by an individual for private learning, by a student for coursework, by an
+educator in non-paying instruction, by a registered non-profit for its
+non-profit activities, or for academic research and publication, is NOT
+Commercial Use.
+
+
+2. GRANT
+
+Subject to the conditions in Section 3 and the restrictions in Section 4, the
+Licensor grants You a worldwide, royalty-free, non-exclusive, non-transferable
+licence to:
+
+  (a) use and run the Software for non-commercial purposes;
+  (b) study the Software and inspect its source;
+  (c) modify the Software and create derivative works of it;
+  (d) reproduce and distribute the Software and such derivative works, for
+      non-commercial purposes.
+
+
+3. CONDITIONS
+
+Any distribution under Section 2(d) must:
+
+  (a) retain this licence file, the copyright notice above, and all notices of
+      authorship and third-party attribution (see ATTRIBUTIONS.md) intact;
+  (b) be licensed as a whole under this same licence, in this version or a
+      later version published by the Licensor;
+  (c) state prominently which files You changed and the date of the change;
+  (d) not imply endorsement by, or affiliation with, the Licensor.
+
+
+4. RESTRICTIONS — RESERVED COMMERCIAL RIGHTS
+
+Commercial Use of the Software is NOT granted and is expressly reserved to the
+Licensor. The Licensor alone may commercialise the Software and derivative
+works of it.
+
+You may not sublicense, sell, rent, or relicense the Software under different
+terms, and You may not remove or circumvent this Section.
+
+If You wish to make Commercial Use of the Software, You must obtain a separate
+written commercial licence from the Licensor. Requests may be sent to the
+Licensor via the repository at https://github.com/Timmor77/Signs.
+
+
+5. TRADEMARKS AND NAME
+
+This licence grants no rights in the name "Signs" / "Signes", the project
+logo, or the Licensor's name, beyond the attribution required by Section 3.
+
+
+6. THIRD-PARTY MATERIAL
+
+The Software incorporates material owned by third parties. That material is
+NOT covered by this licence and remains governed by its own terms, which may
+be more permissive than this licence — including for commercial use:
+
+  - Alphabet illustrations in apps/web/public/alphabet/ — by Clairette, via
+    Wikimedia Commons, licensed CC BY-SA (2.0 FR / 3.0) and GFDL 1.2+.
+  - MediaPipe Hand Landmarker and @mediapipe/tasks-vision — Google,
+    Apache License 2.0.
+  - onnxruntime-web — Microsoft, MIT License.
+  - DM Sans and Instrument Serif typefaces — SIL Open Font License 1.1.
+  - Other dependencies declared in pyproject.toml and apps/web/package.json,
+    under their respective licences.
+
+Nothing in this licence restricts rights You already hold in that Third-Party
+Material under its own terms. See ATTRIBUTIONS.md for details. Where this
+licence conflicts with the terms of Third-Party Material, those terms prevail
+for that material.
+
+
+7. DATA
+
+Training captures, extracted features and per-session manifests are not
+distributed with the Software and are not licensed here. No rights are granted
+in any personal data or in the likeness of any person appearing in material
+used to produce the Software.
+
+
+8. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+The Software performs gesture recognition on a best-effort basis and is an
+educational prototype. It must not be relied upon where an error could cause
+harm, nor presented as a substitute for a qualified sign language interpreter.
+
+
+9. LIMITATION OF LIABILITY
+
+IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+10. TERMINATION
+
+Your rights under this licence terminate automatically if You breach any of
+its terms. Rights may be reinstated by the Licensor in writing. Sections 5, 8
+and 9 survive termination.
+
+
+11. SEVERABILITY
+
+If any provision of this licence is held unenforceable, that provision shall
+be limited or removed to the minimum extent necessary, and the remaining
+provisions shall remain in full force.

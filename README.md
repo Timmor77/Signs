@@ -14,7 +14,7 @@ React · Vite · Django REST · MediaPipe · ONNX Runtime Web · scikit-learn
 
 ---
 
-Signs is an open-source platform for learning fingerspelling — the manual alphabet — in **LSF** (*Langue des Signes Française*, French Sign Language). The premise fits in one sentence: **you form a letter in front of your webcam, and a neural network tells you in real time whether it's the right one — without a single frame leaving your computer.**
+Signs is a source-available platform for learning fingerspelling — the manual alphabet — in **LSF** (*Langue des Signes Française*, French Sign Language). The premise fits in one sentence: **you form a letter in front of your webcam, and a neural network tells you in real time whether it's the right one — without a single frame leaving your computer.**
 
 This is not a commercial product, nor a claim to "translate sign language". It is a carefully built, fast and transparent learning tool, backed by genuine research work on a hard problem: **making a gesture model work on a person it has never seen.**
 
@@ -127,6 +127,12 @@ uv run --group ml --cache-dir .uv-cache python -m ml.export_web_model           
 
 Collection protocol, known difficulties and phase-gate criteria: see **[ROAD.md](ROAD.md)**.
 
-## 📄 Credits & licence
+## 📄 Licence
 
-Alphabet illustrations: **Clairette**, via Wikimedia Commons, **CC BY-SA**. Hand detection: **MediaPipe** (Google), Apache 2.0. Full details in **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
+Released under the **Signs Personal Source-Available License** — see **[LICENSE](LICENSE)**.
+
+In short: you may read, study, modify and share this project **for non-commercial purposes**, keeping the same licence and the attribution notices. **Commercial rights are reserved to the author**; commercial use requires a separate written licence.
+
+> This is deliberately *not* an OSI-approved open source licence: it restricts commercial use.
+
+Third-party material keeps its own, often more permissive, terms — alphabet illustrations by **Clairette** via Wikimedia Commons (**CC BY-SA**), hand detection by **MediaPipe** (Google, Apache 2.0). Full details in **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.

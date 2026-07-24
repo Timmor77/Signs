@@ -171,7 +171,7 @@ function About({ onNavigate }) {
     <section className="content-page about-page page-enter">
       <p className="eyebrow">Le projet</p>
       <h1>Apprendre la LSF, <em>en local et en direct.</em></h1>
-      <p className="lead">Signes est une plateforme open source pour apprendre l’alphabet de la Langue des Signes Française. Sa particularité : un modèle de reconnaissance qui tourne <strong>entièrement dans votre navigateur</strong> et valide vos gestes en temps réel — sans qu’aucune image ne quitte votre appareil.</p>
+      <p className="lead">Signes est une plateforme à code ouvert pour apprendre l’alphabet de la Langue des Signes Française. Sa particularité : un modèle de reconnaissance qui tourne <strong>entièrement dans votre navigateur</strong> et valide vos gestes en temps réel — sans qu’aucune image ne quitte votre appareil.</p>
 
       <div className="about-grid">
         <div className="about-card"><Cpu size={26} /><h3>100 % local</h3><p>MediaPipe extrait 21 points de la main, un réseau ONNX de 147 Ko prédit la lettre. Tout s’exécute côté client, à ~30 images/seconde.</p></div>
@@ -192,7 +192,7 @@ function About({ onNavigate }) {
       </div>
 
       <div className="about-credits">
-        <p className="eyebrow">Open source & crédits</p>
+        <p className="eyebrow">Code ouvert & crédits</p>
         <ul>
           <li><strong>Illustrations de l’alphabet</strong> — Clairette, via Wikimedia Commons, sous licence CC BY-SA.</li>
           <li><strong>Détection de la main</strong> — MediaPipe Hand Landmarker (Google), Apache 2.0.</li>

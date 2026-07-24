@@ -14,7 +14,7 @@ React · Vite · Django REST · MediaPipe · ONNX Runtime Web · scikit-learn
 
 ---
 
-Signes est une plateforme open source pour apprendre la dactylologie (l'alphabet manuel) de la LSF. Sa particularité tient dans une phrase : **vous formez une lettre devant votre webcam, et un réseau de neurones vous dit en temps réel si c'est la bonne — sans qu'aucune image ne quitte votre ordinateur.**
+Signes est une plateforme à code ouvert pour apprendre la dactylologie (l'alphabet manuel) de la LSF. Sa particularité tient dans une phrase : **vous formez une lettre devant votre webcam, et un réseau de neurones vous dit en temps réel si c'est la bonne — sans qu'aucune image ne quitte votre ordinateur.**
 
 Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'est un outil pédagogique soigné, rapide et transparent, adossé à un vrai travail de recherche sur un problème difficile : **faire fonctionner un modèle de gestes sur une personne qu'il n'a jamais vue.**
 
@@ -127,6 +127,12 @@ uv run --group ml --cache-dir .uv-cache python -m ml.export_web_model           
 
 Protocole de collecte, difficultés et critères de passage : voir **[ROAD.md](ROAD.md)**.
 
-## 📄 Crédits & licence
+## 📄 Licence
 
-Illustrations de l'alphabet : **Clairette**, via Wikimedia Commons, **CC BY-SA**. Détection de la main : **MediaPipe** (Google), Apache 2.0. Détails complets dans **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
+Publié sous la **Signs Personal Source-Available License** — voir **[LICENSE](LICENSE)**.
+
+En résumé : vous pouvez lire, étudier, modifier et partager ce projet **à des fins non commerciales**, en conservant la même licence et les mentions d'attribution. **Les droits commerciaux sont réservés à l'auteur** ; tout usage commercial nécessite une licence écrite séparée.
+
+> Ce n'est volontairement *pas* une licence open source au sens de l'OSI : elle restreint l'usage commercial.
+
+Les ressources tierces gardent leurs propres conditions, souvent plus permissives — illustrations de l'alphabet par **Clairette** via Wikimedia Commons (**CC BY-SA**), détection de la main par **MediaPipe** (Google, Apache 2.0). Détails complets dans **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.

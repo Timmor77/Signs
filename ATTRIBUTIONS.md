@@ -4,6 +4,12 @@ Ce projet intègre des ressources externes sous licences ouvertes. Cette page
 en tient le registre. Vérifiez toujours la page de description d'origine : elle
 prime sur ce résumé.
 
+> Le projet lui-même est publié sous la **Signs Personal Source-Available
+> License** (voir [LICENSE](LICENSE)), qui réserve l'usage commercial à
+> l'auteur. Les ressources listées ici **ne sont pas** couvertes par cette
+> licence : elles restent régies par leurs propres conditions, souvent plus
+> permissives, y compris pour l'usage commercial.
+
 ## Illustrations de l'alphabet LSF
 
 - **Fichiers** : `apps/web/public/alphabet/a.jpg` … `z.jpg` (26 images).

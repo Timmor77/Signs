@@ -6,7 +6,7 @@ et changements de protocole doivent y être consignés.
 
 ## Objectif
 
-Construire une plateforme pédagogique LSF open source avec une reconnaissance
+Construire une plateforme pédagogique LSF à code ouvert avec une reconnaissance
 locale, rapide et honnêtement évaluée. La première livraison ML sera un
 prototype mono-signant de l'alphabet, pas un traducteur généraliste.
 

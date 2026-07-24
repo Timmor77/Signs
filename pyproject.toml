@@ -3,6 +3,7 @@ name = "signs-nsi"
 version = "0.1.0"
 description = "Plateforme d'apprentissage de la langue des signes française"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "argon2-cffi>=25.1,<26",
