@@ -1,87 +1,89 @@
 <div align="center">
 
-# ✋ Signes
+# ✋ Signs
 
-**Apprendre l'alphabet de la Langue des Signes Française — avec un modèle qui vous corrige en direct, entièrement dans le navigateur.**
+**Learn the French Sign Language alphabet — with a model that corrects you in real time, entirely in your browser.**
 
-*Reconnaissance 100 % locale · aucune image ne quitte l'appareil · modèle de 147 Ko*
+*100% on-device recognition · no image ever leaves the machine · 147 KB model*
 
 React · Vite · Django REST · MediaPipe · ONNX Runtime Web · scikit-learn
+
+[Français](README.fr.md) · **English**
 
 </div>
 
 ---
 
-Signes est une plateforme open source pour apprendre la dactylologie (l'alphabet manuel) de la LSF. Sa particularité tient dans une phrase : **vous formez une lettre devant votre webcam, et un réseau de neurones vous dit en temps réel si c'est la bonne — sans qu'aucune image ne quitte votre ordinateur.**
+Signs is an open-source platform for learning fingerspelling — the manual alphabet — in **LSF** (*Langue des Signes Française*, French Sign Language). The premise fits in one sentence: **you form a letter in front of your webcam, and a neural network tells you in real time whether it's the right one — without a single frame leaving your computer.**
 
-Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'est un outil pédagogique soigné, rapide et transparent, adossé à un vrai travail de recherche sur un problème difficile : **faire fonctionner un modèle de gestes sur une personne qu'il n'a jamais vue.**
+This is not a commercial product, nor a claim to "translate sign language". It is a carefully built, fast and transparent learning tool, backed by genuine research work on a hard problem: **making a gesture model work on a person it has never seen.**
 
-## ✨ Ce que ça fait
+## ✨ What it does
 
-- 🎥 **Reconnaissance en direct** — MediaPipe repère 21 points de la main, un MLP ONNX de 147 Ko classe la lettre à ~30 images/seconde, une moyenne glissante stabilise la prédiction. Une lettre se valide quand vous la tenez.
-- 📚 **Parcours pédagogique réel** — 12 leçons progressives (contenu, fiches lettres, quiz notés), pas des coquilles vides. Les quiz alimentent une vraie progression.
-- 🔤 **Dictionnaire visuel** — les 26 configurations de main, illustrées, recherchables, avec accès direct à la pratique caméra.
-- 🔒 **Respect de la vie privée par conception** — la caméra ne transmet rien. Le modèle est servi en statique et tourne côté client.
-- 👤 **Comptes & progression** — API Django REST : inscription, sessions, maîtrise, révisions, streak.
+- 🎥 **Live recognition** — MediaPipe locates 21 hand landmarks, a 147 KB ONNX MLP classifies the letter at ~30 fps, and a rolling average stabilises the prediction. A letter validates once you hold it.
+- 📚 **A real curriculum** — 12 progressive lessons (teaching content, letter cards, graded quizzes), not empty shells. Quiz answers feed genuine mastery tracking.
+- 🔤 **Visual dictionary** — all 26 handshapes, illustrated and searchable, each linking straight into camera practice.
+- 🔒 **Private by design** — the camera transmits nothing. The model is served statically and runs client-side.
+- 👤 **Accounts & progress** — Django REST API: sign-up, sessions, mastery, reviews, practice streak.
 
-## 🎯 Le vrai défi : généraliser à quelqu'un d'autre
+## 🎯 The real challenge: generalising to someone else
 
-Reconnaître les lettres d'**une** personne est facile — on atteint vite 99 % sur son propre auteur. Le problème de recherche, c'est la **généralisation inter-signataires** : un modèle surajusté à une main s'effondre sur une autre.
+Recognising **one** person's letters is easy — you hit 99% on your own author quickly. The research problem is **cross-signer generalisation**: a model overfitted to one hand collapses on another.
 
-Pour l'attaquer honnêtement, **un signataire entier a été tenu à l'écart de l'entraînement** et gardé comme test final. Sept protocoles ont été comparés (validation croisée *leave-one-session-out*, ensembles multi-graines, TTA, features géométriques, calibration par température, rejet *unknown*).
+To tackle it honestly, **an entire signer was held out of training** and kept as the final test. Seven protocols were compared (leave-one-session-out cross-validation, multi-seed ensembles, TTA, geometric features, temperature calibration, *unknown* rejection).
 
-Le résultat marquant est **contre-intuitif** :
+The headline finding is **counter-intuitive**:
 
-> Les features géométriques faites main (distances entre doigts, angles, courbures) **améliorent** la métrique mono-signataire mais **dégradent** le transfert vers une autre personne — elles mémorisent la morphologie de la main de l'auteur. Ce sont les **63 coordonnées brutes normalisées** qui généralisent le mieux. Optimiser la métrique classique (LOSO) aurait fait choisir le *mauvais* modèle : c'est précisément pourquoi le test « autre personne » était indispensable.
+> Hand-crafted geometric features (inter-finger distances, angles, curvatures) **improve** the single-signer metric but **degrade** transfer to a different person — they memorise the author's hand morphology. It is the **63 raw normalised coordinates** that generalise best. Optimising the conventional metric (LOSO) would have selected the *wrong* model — which is precisely why the held-out-person test was indispensable.
 
-| Mesure | Résultat |
+| Metric | Result |
 |---|---:|
-| Précision sur une personne **jamais vue** à l'entraînement | **95,7 %** (22/23) |
-| Écart de parité Python (scikit-learn) ↔ navigateur (ONNX) | **2,4 × 10⁻⁷** |
-| Taille du modèle embarqué | **147 Ko** |
-| Débit sur machine courante | **~30 i/s** |
+| Accuracy on a person **never seen** during training | **95.7%** (22/23) |
+| Python (scikit-learn) ↔ browser (ONNX) parity gap | **2.4 × 10⁻⁷** |
+| Deployed model size | **147 KB** |
+| Throughput on commodity hardware | **~30 fps** |
 
-> ⚠️ **Honnêteté méthodologique.** Le signataire de test est *semi-indépendant* (il a pu apprendre en copiant le style d'entraînement), n = 23 lettres par personne, une erreur = 4,3 points. C'est un prototype validé sur deux signataires, pas une garantie multi-population. Les trois lettres dynamiques `J`, `P`, `Z` attendent un modèle temporel.
+> ⚠️ **Methodological honesty.** The test signer is *semi-independent* (they may have learned by copying the training style), n = 23 letters per person, so one error = 4.3 points. This is a prototype validated on two signers, not a multi-population guarantee. The three dynamic letters `J`, `P`, `Z` await a temporal model.
 
-Le récit complet des expériences V1 → V13 est dans **[CLAUDE_IMPROVEMENTS.md](CLAUDE_IMPROVEMENTS.md)** et les rapports détaillés (protocoles, erreurs par lettre, graphiques) dans **[`reports/`](reports/)**.
+The full V1 → V13 experiment log lives in **[CLAUDE_IMPROVEMENTS.md](CLAUDE_IMPROVEMENTS.md)**, with detailed reports (protocols, per-letter errors, charts) in **[`reports/`](reports/)**.
 
-## 🧠 Comment ça marche
+## 🧠 How it works
 
 ```
-Webcam ─▶ MediaPipe Hand Landmarker ─▶ 21 points 3D ─▶ normalisation
-                                                            (poignet + échelle paume)
-                                                                  │
-     lettre validée ◀─ moyenne glissante ◀─ MLP ONNX (192→96) ◀──┘
-        (tenue 12 frames)                    23 lettres statiques
+Webcam ─▶ MediaPipe Hand Landmarker ─▶ 21 3D points ─▶ normalisation
+                                                          (wrist + palm scale)
+                                                                │
+   validated letter ◀─ rolling average ◀─ ONNX MLP (192→96) ◀──┘
+       (held 12 frames)                    23 static letters
 ```
 
-- **Extraction** : MediaPipe (WebAssembly) sort 21 landmarks par main, recentrés sur le poignet et normalisés par l'échelle de la paume — invariant à la position et à la taille dans le cadre.
-- **Classification** : un MLP scikit-learn (84 features → 23 classes) exporté en ONNX, exécuté par `onnxruntime-web`. La **parité** entre l'inférence Python d'entraînement et l'inférence navigateur est vérifiée à 2,4 × 10⁻⁷ (`await window.__signesParity()` en console sur la page caméra).
-- **Stabilisation** : agrégation sur 9 frames pour le top-1/top-3, validation après 12 frames stables. L'agrégation temporelle fait le travail qu'un ensemble ou une TTA ne faisaient pas.
+- **Extraction** — MediaPipe (WebAssembly) emits 21 landmarks per hand, re-centred on the wrist and scaled by palm size, making them invariant to position and distance in frame.
+- **Classification** — a scikit-learn MLP (84 features → 23 classes) exported to ONNX and executed by `onnxruntime-web`. **Parity** between training-time Python inference and browser inference is verified at 2.4 × 10⁻⁷ (`await window.__signesParity()` in the console on the camera page).
+- **Stabilisation** — 9-frame aggregation for top-1/top-3, validation after 12 stable frames. Temporal aggregation does the job that ensembling and TTA failed to do.
 
 ## 🛠️ Stack
 
-| Couche | Technologies |
+| Layer | Technologies |
 |---|---|
 | Frontend | React 19, Vite 6, Phosphor Icons |
-| Inférence navigateur | `@mediapipe/tasks-vision`, `onnxruntime-web` (WASM) |
+| Browser inference | `@mediapipe/tasks-vision`, `onnxruntime-web` (WASM) |
 | Backend | Django 5, Django REST Framework, sessions + CSRF |
-| Base de données | PostgreSQL (prod) · SQLite (dev) |
+| Database | PostgreSQL (prod) · SQLite (dev) |
 | ML | scikit-learn, skl2onnx, NumPy, Matplotlib |
-| Outils | `uv` (Python), `npm`, `pytest` |
+| Tooling | `uv` (Python), `npm`, `pytest` |
 
-## 🚀 Démarrage rapide
+## 🚀 Quick start
 
-Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js + npm.
+Requirements: Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js + npm.
 
 ```bash
-git clone https://github.com/Timmor77/Signes.git
-cd Signes
+git clone https://github.com/Timmor77/Signs.git
+cd Signs
 uv sync
 cd apps/web && npm install && cd ../..
 ```
 
-**Backend** (depuis la racine) :
+**Backend** (from the repo root):
 
 ```bash
 uv run python apps/api/manage.py migrate
@@ -89,42 +91,42 @@ uv run python apps/api/manage.py seed_content
 uv run python apps/api/manage.py runserver 127.0.0.1:8000
 ```
 
-**Frontend** (second terminal) :
+**Frontend** (second terminal):
 
 ```bash
 cd apps/web && npm run dev -- --port 4173
 ```
 
-Ouvrez http://localhost:4173. Sans `POSTGRES_HOST`, Django utilise SQLite automatiquement.
+Open http://localhost:4173. Without `POSTGRES_HOST`, Django falls back to SQLite automatically.
 
-### Vérifications
+### Checks
 
 ```bash
 uv run pytest -q
 cd apps/web && npm run build
 ```
 
-## 🔬 Reproduire la recherche
+## 🔬 Reproducing the research
 
-Chaque expérience se relance depuis la racine (nécessite les données locales + `--group ml`) :
+Each experiment re-runs from the repo root (requires the local data + `--group ml`):
 
 ```bash
-uv run --group ml --cache-dir .uv-cache python -m ml.train_static_loso_v7        # protocole LOSO
-uv run --group ml --cache-dir .uv-cache python -m ml.train_static_geo_v8         # features géométriques
-uv run --group ml --cache-dir .uv-cache python -m ml.evaluate_signer_independent_v12  # test autre personne
-uv run --group ml --cache-dir .uv-cache python -m ml.train_static_features_v13   # verdict features (3 voies)
-uv run --group ml --cache-dir .uv-cache python -m ml.export_web_model            # export ONNX + parité
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_loso_v7        # LOSO protocol
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_geo_v8         # geometric features
+uv run --group ml --cache-dir .uv-cache python -m ml.evaluate_signer_independent_v12  # held-out person test
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_features_v13   # feature verdict (3-way)
+uv run --group ml --cache-dir .uv-cache python -m ml.export_web_model            # ONNX export + parity
 ```
 
-## 📦 Données & éthique
+## 📦 Data & ethics
 
-- **Les vidéos et features d'entraînement ne sont pas versionnées** (voir `.gitignore`). Seuls le code, les rapports, le modèle déployé et la *gouvernance* du dataset (`Data/manifests/dataset_registry.json`) le sont.
-- Le **signataire B** (session de test) n'est **jamais** utilisé à l'entraînement (`training_allowed: false`) et ses données restent locales.
-- Le jeu de validation externe est de licence inconnue : il reste local et sert de diagnostic, jamais de test final publiable.
-- Les datasets ASL ne sont pas utilisés comme vérité terrain LSF.
+- **Training videos and features are not version-controlled** (see `.gitignore`). Only the code, reports, deployed model and dataset *governance* file (`Data/manifests/dataset_registry.json`) are tracked.
+- **Signer B** (the held-out test session) is **never** used for training (`training_allowed: false`) and their data stays local.
+- The external validation set has an unknown licence: it stays local and serves as a development diagnostic, never as a publishable final test.
+- ASL datasets are not used as LSF ground truth.
 
-Protocole de collecte, difficultés et critères de passage : voir **[ROAD.md](ROAD.md)**.
+Collection protocol, known difficulties and phase-gate criteria: see **[ROAD.md](ROAD.md)**.
 
-## 📄 Crédits & licence
+## 📄 Credits & licence
 
-Illustrations de l'alphabet : **Clairette**, via Wikimedia Commons, **CC BY-SA**. Détection de la main : **MediaPipe** (Google), Apache 2.0. Détails complets dans **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
+Alphabet illustrations: **Clairette**, via Wikimedia Commons, **CC BY-SA**. Hand detection: **MediaPipe** (Google), Apache 2.0. Full details in **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
