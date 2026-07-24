@@ -1,106 +1,128 @@
-# Signes
+<div align="center">
 
-Plateforme open source d'apprentissage de la langue des signes française (LSF)
-avec cours, progression et future reconnaissance en temps réel dans le
-navigateur.
+# ✋ Signes
 
-Le projet n'a pas vocation à devenir un produit commercial ni à prétendre
-« traduire la LSF » à partir de quelques gestes. Son objectif est de proposer
-un outil pédagogique agréable, rapide et techniquement transparent, puis de
-publier un dataset et des benchmarks reproductibles.
+**Apprendre l'alphabet de la Langue des Signes Française — avec un modèle qui vous corrige en direct, entièrement dans le navigateur.**
 
-## État actuel
+*Reconnaissance 100 % locale · aucune image ne quitte l'appareil · modèle de 147 Ko*
 
-- interface React/Vite premium, claire et responsive ;
-- tableau de bord, parcours, dictionnaire, pratique caméra et profil ;
-- API Django REST avec comptes, sessions, progression, tentatives et révisions ;
-- PostgreSQL prévu pour le déploiement, SQLite disponible en développement ;
-- douze leçons initiales ;
-- reconnaissance ML encore à construire pendant la phase 3.
+React · Vite · Django REST · MediaPipe · ONNX Runtime Web · scikit-learn
 
-La caméra affiche aujourd'hui le flux de pratique. Elle ne doit pas être
-considérée comme un système de reconnaissance tant qu'un modèle évalué et
-exporté n'a pas été intégré.
+</div>
 
-## Vision ML
+---
 
-La V1 se concentre sur l'alphabet LSF :
+Signes est une plateforme open source pour apprendre la dactylologie (l'alphabet manuel) de la LSF. Sa particularité tient dans une phrase : **vous formez une lettre devant votre webcam, et un réseau de neurones vous dit en temps réel si c'est la bonne — sans qu'aucune image ne quitte votre ordinateur.**
 
-1. extraction des mains et de leurs landmarks ;
-2. classifieur spatial très léger pour les lettres statiques ;
-3. petit modèle temporel pour les lettres et transitions en mouvement ;
-4. branche RGB MobileNetV3 optionnelle pour les cas ambigus ;
-5. calibration, rejet `unknown` et stabilisation sur plusieurs frames ;
-6. export ONNX quantifié pour une exécution locale WebAssembly/WebGPU.
+Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'est un outil pédagogique soigné, rapide et transparent, adossé à un vrai travail de recherche sur un problème difficile : **faire fonctionner un modèle de gestes sur une personne qu'il n'a jamais vue.**
 
-La cible est une expérience à 30 FPS sur un appareil courant, sans envoyer les
-images de la caméra au serveur.
+## ✨ Ce que ça fait
 
-## Dataset mono-signant initial
+- 🎥 **Reconnaissance en direct** — MediaPipe repère 21 points de la main, un MLP ONNX de 147 Ko classe la lettre à ~30 images/seconde, une moyenne glissante stabilise la prédiction. Une lettre se valide quand vous la tenez.
+- 📚 **Parcours pédagogique réel** — 12 leçons progressives (contenu, fiches lettres, quiz notés), pas des coquilles vides. Les quiz alimentent une vraie progression.
+- 🔤 **Dictionnaire visuel** — les 26 configurations de main, illustrées, recherchables, avec accès direct à la pratique caméra.
+- 🔒 **Respect de la vie privée par conception** — la caméra ne transmet rien. Le modèle est servi en statique et tourne côté client.
+- 👤 **Comptes & progression** — API Django REST : inscription, sessions, maîtrise, révisions, streak.
 
-La collecte V1 sera réalisée par une seule personne. C'est suffisant pour
-construire le pipeline complet et un modèle personnalisé, mais insuffisant pour
-revendiquer un modèle robuste pour toute la population.
+## 🎯 Le vrai défi : généraliser à quelqu'un d'autre
 
-Protocole prévu :
+Reconnaître les lettres d'**une** personne est facile — on atteint vite 99 % sur son propre auteur. Le problème de recherche, c'est la **généralisation inter-signataires** : un modèle surajusté à une main s'effondre sur une autre.
 
-- 20 sessions sur au moins 10 jours ;
-- 15 séquences par lettre et par session ;
-- environ 7 800 clips pour les 26 lettres ;
-- conditions, angles, distances, fonds et appareils variés ;
-- exemples négatifs, transitions, absence de main et erreurs volontaires ;
-- séparation train/validation/test par sessions entières ;
-- test final enregistré un autre jour et gardé fermé jusqu'à la fin.
+Pour l'attaquer honnêtement, **un signataire entier a été tenu à l'écart de l'entraînement** et gardé comme test final. Sept protocoles ont été comparés (validation croisée *leave-one-session-out*, ensembles multi-graines, TTA, features géométriques, calibration par température, rejet *unknown*).
 
-Les données publiques LSF pourront servir au préentraînement ou aux futures
-étapes de vocabulaire, mais ne remplaceront pas des labels d'alphabet vérifiés.
-Les datasets ASL ne seront pas utilisés comme vérité terrain LSF.
+Le résultat marquant est **contre-intuitif** :
 
-Les vidéos brutes ne seront pas suivies par Git. Les scripts, manifests,
-landmarks publiables, statistiques, modèles et fiches de provenance pourront
-l'être. Voir [ROAD.md](ROAD.md) pour le protocole, les difficultés et les
-critères de passage entre phases.
+> Les features géométriques faites main (distances entre doigts, angles, courbures) **améliorent** la métrique mono-signataire mais **dégradent** le transfert vers une autre personne — elles mémorisent la morphologie de la main de l'auteur. Ce sont les **63 coordonnées brutes normalisées** qui généralisent le mieux. Optimiser la métrique classique (LOSO) aurait fait choisir le *mauvais* modèle : c'est précisément pourquoi le test « autre personne » était indispensable.
 
-## Installation
+| Mesure | Résultat |
+|---|---:|
+| Précision sur une personne **jamais vue** à l'entraînement | **95,7 %** (22/23) |
+| Écart de parité Python (scikit-learn) ↔ navigateur (ONNX) | **2,4 × 10⁻⁷** |
+| Taille du modèle embarqué | **147 Ko** |
+| Débit sur machine courante | **~30 i/s** |
 
-Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js et npm.
+> ⚠️ **Honnêteté méthodologique.** Le signataire de test est *semi-indépendant* (il a pu apprendre en copiant le style d'entraînement), n = 23 lettres par personne, une erreur = 4,3 points. C'est un prototype validé sur deux signataires, pas une garantie multi-population. Les trois lettres dynamiques `J`, `P`, `Z` attendent un modèle temporel.
 
-```powershell
-uv sync
-cd apps/web
-npm install
+Le récit complet des expériences V1 → V13 est dans **[CLAUDE_IMPROVEMENTS.md](CLAUDE_IMPROVEMENTS.md)** et les rapports détaillés (protocoles, erreurs par lettre, graphiques) dans **[`reports/`](reports/)**.
+
+## 🧠 Comment ça marche
+
+```
+Webcam ─▶ MediaPipe Hand Landmarker ─▶ 21 points 3D ─▶ normalisation
+                                                            (poignet + échelle paume)
+                                                                  │
+     lettre validée ◀─ moyenne glissante ◀─ MLP ONNX (192→96) ◀──┘
+        (tenue 12 frames)                    23 lettres statiques
 ```
 
-## Lancement local
+- **Extraction** : MediaPipe (WebAssembly) sort 21 landmarks par main, recentrés sur le poignet et normalisés par l'échelle de la paume — invariant à la position et à la taille dans le cadre.
+- **Classification** : un MLP scikit-learn (84 features → 23 classes) exporté en ONNX, exécuté par `onnxruntime-web`. La **parité** entre l'inférence Python d'entraînement et l'inférence navigateur est vérifiée à 2,4 × 10⁻⁷ (`await window.__signesParity()` en console sur la page caméra).
+- **Stabilisation** : agrégation sur 9 frames pour le top-1/top-3, validation après 12 frames stables. L'agrégation temporelle fait le travail qu'un ensemble ou une TTA ne faisaient pas.
 
-Backend, depuis la racine :
+## 🛠️ Stack
 
-```powershell
+| Couche | Technologies |
+|---|---|
+| Frontend | React 19, Vite 6, Phosphor Icons |
+| Inférence navigateur | `@mediapipe/tasks-vision`, `onnxruntime-web` (WASM) |
+| Backend | Django 5, Django REST Framework, sessions + CSRF |
+| Base de données | PostgreSQL (prod) · SQLite (dev) |
+| ML | scikit-learn, skl2onnx, NumPy, Matplotlib |
+| Outils | `uv` (Python), `npm`, `pytest` |
+
+## 🚀 Démarrage rapide
+
+Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js + npm.
+
+```bash
+uv sync
+cd apps/web && npm install && cd ../..
+```
+
+**Backend** (depuis la racine) :
+
+```bash
 uv run python apps/api/manage.py migrate
 uv run python apps/api/manage.py seed_content
 uv run python apps/api/manage.py runserver 127.0.0.1:8000
 ```
 
-Frontend, dans un second terminal :
+**Frontend** (second terminal) :
 
-```powershell
-cd apps/web
-npm run dev -- --port 4173
+```bash
+cd apps/web && npm run dev -- --port 4173
 ```
 
-### PostgreSQL
+Ouvrez http://localhost:4173. Sans `POSTGRES_HOST`, Django utilise SQLite automatiquement.
 
-```powershell
-docker compose up -d postgres
-```
+### Vérifications
 
-Utiliser ensuite les variables documentées dans `apps/api/.env.example`. Sans
-`POSTGRES_HOST`, Django utilise SQLite pour simplifier le développement local.
-
-## Vérifications
-
-```powershell
+```bash
 uv run pytest -q
-cd apps/web
-npm run build
+cd apps/web && npm run build
 ```
+
+## 🔬 Reproduire la recherche
+
+Chaque expérience se relance depuis la racine (nécessite les données locales + `--group ml`) :
+
+```bash
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_loso_v7        # protocole LOSO
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_geo_v8         # features géométriques
+uv run --group ml --cache-dir .uv-cache python -m ml.evaluate_signer_independent_v12  # test autre personne
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_features_v13   # verdict features (3 voies)
+uv run --group ml --cache-dir .uv-cache python -m ml.export_web_model            # export ONNX + parité
+```
+
+## 📦 Données & éthique
+
+- **Les vidéos et features d'entraînement ne sont pas versionnées** (voir `.gitignore`). Seuls le code, les rapports, le modèle déployé et la *gouvernance* du dataset (`Data/manifests/dataset_registry.json`) le sont.
+- Le **signataire B** (session de test) n'est **jamais** utilisé à l'entraînement (`training_allowed: false`) et ses données restent locales.
+- Le jeu de validation externe est de licence inconnue : il reste local et sert de diagnostic, jamais de test final publiable.
+- Les datasets ASL ne sont pas utilisés comme vérité terrain LSF.
+
+Protocole de collecte, difficultés et critères de passage : voir **[ROAD.md](ROAD.md)**.
+
+## 📄 Crédits & licence
+
+Illustrations de l'alphabet : **Clairette**, via Wikimedia Commons, **CC BY-SA**. Détection de la main : **MediaPipe** (Google), Apache 2.0. Détails complets dans **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.

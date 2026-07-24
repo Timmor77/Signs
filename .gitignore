@@ -11,8 +11,34 @@ db.sqlite3
 .env
 uploads/
 *.mp4
+/Data/*.MOV
+/Data/raw/
+/Data/processed/
+/Data/qa/
+/Data/features/
+/models/mediapipe/*.task
+/models/trained/
+/.tmp/
+/Data_val/
+/Data/validation/
+/Data/augmented/
+/Data/generated/
+/Data_generated/
+/Data_V2/
+/Data_v3/
+/apps/web/public/vendor/
+/apps/web/public/models/hand_landmarker.task
 reconnaissance/input/
 reconnaissance/output/
 /Old versions/
 Projet-NSI-*.zip
 apps/web/qa/*.png
+
+# Manifestes des captures d'entraînement (données privées, dont le signataire B).
+# On ne versionne que la gouvernance du dataset, pas les catalogues fichier-à-fichier.
+/Data/manifests/*
+!/Data/manifests/dataset_registry.json
+
+# Configuration d'agent locale
+/.codex/
+.claude/settings.local.json
