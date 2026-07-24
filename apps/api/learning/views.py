@@ -13,13 +13,26 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from .models import Attempt, Course, LessonProgress, Profile, ReviewItem
-from .serializers import AttemptCreateSerializer, ProfileUpdateSerializer, ProgressSerializer, UserSerializer
+from .serializers import (
+    AttemptCreateSerializer,
+    CourseSerializer,
+    ProfileUpdateSerializer,
+    ProgressSerializer,
+    UserSerializer,
+)
 
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def csrf(request):
     return Response({"csrfToken": get_token(request)})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def catalog(request):
+    courses = Course.objects.filter(published=True).prefetch_related("lessons")
+    return Response({"courses": CourseSerializer(courses, many=True).data})
 
 
 @api_view(["POST"])
@@ -79,6 +92,26 @@ def ensure_progress(user):
             LessonProgress.objects.get_or_create(user=user, lesson=lesson)
 
 
+def practice_streak(user):
+    """Nombre de jours consécutifs (jusqu'à aujourd'hui) avec au moins une tentative."""
+    days = {
+        timezone.localtime(moment).date()
+        for moment in Attempt.objects.filter(user=user).values_list("created_at", flat=True)
+    }
+    if not days:
+        return 0
+    cursor = timezone.localdate()
+    if cursor not in days:
+        cursor -= timedelta(days=1)
+        if cursor not in days:
+            return 0
+    streak = 0
+    while cursor in days:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return streak
+
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def progress(request):
@@ -96,6 +129,7 @@ def progress(request):
             "mastered_signs": entries.filter(mastery__gte=0.8).count(),
             "practice_seconds": sum(attempts.values_list("duration_seconds", flat=True)),
             "due_reviews": due_reviews,
+            "streak_days": practice_streak(request.user),
         },
         "lessons": ProgressSerializer(entries, many=True).data,
     })

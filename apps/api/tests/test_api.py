@@ -55,6 +55,33 @@ def test_progress_and_attempt_are_persisted_for_current_user(client):
 
 
 @pytest.mark.django_db
+def test_catalog_is_public_and_lists_seeded_lessons(client):
+    response = client.get("/api/courses/")
+    assert response.status_code == 200
+    courses = response.json()["courses"]
+    assert len(courses) == 1
+    assert len(courses[0]["lessons"]) == 12
+    assert courses[0]["lessons"][0]["title"] == "Bienvenue en LSF"
+
+
+@pytest.mark.django_db
+def test_streak_counts_a_same_day_attempt(client):
+    client.post(
+        "/api/auth/register/",
+        {"email": "nora@example.com", "password": "UnMotDePasse!2026", "first_name": "Nora"},
+        content_type="application/json",
+    )
+    lesson_id = client.get("/api/progress/").json()["lessons"][0]["lesson"]["id"]
+    assert client.get("/api/progress/").json()["summary"]["streak_days"] == 0
+    client.post(
+        "/api/attempts/",
+        {"lesson_id": lesson_id, "kind": "camera", "correct": True, "duration_seconds": 12},
+        content_type="application/json",
+    )
+    assert client.get("/api/progress/").json()["summary"]["streak_days"] == 1
+
+
+@pytest.mark.django_db
 def test_anonymous_progress_is_rejected(client):
     assert client.get("/api/progress/").status_code == 403
 

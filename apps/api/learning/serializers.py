@@ -20,6 +20,17 @@ class LessonSerializer(serializers.ModelSerializer):
         fields = ["id", "slug", "title", "subtitle", "order", "duration_minutes", "course_slug"]
 
 
+class CourseSerializer(serializers.ModelSerializer):
+    lessons = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Course
+        fields = ["id", "slug", "title", "description", "level", "order", "lessons"]
+
+    def get_lessons(self, obj):
+        return LessonSerializer(obj.lessons.filter(published=True), many=True).data
+
+
 class ProgressSerializer(serializers.ModelSerializer):
     lesson = LessonSerializer(read_only=True)
 
