@@ -1,0 +1,19 @@
+{
+  "dataset_id": "real_session_002_outdoor",
+  "session_id": "session_002_outdoor",
+  "samples_per_class": 64,
+  "models": {
+    "V2_real_only": {
+      "joblib": "models/trained/static_baseline_v2/mlp.joblib",
+      "onnx": "models/trained/static_baseline_v2/mlp.onnx"
+    },
+    "V4_generated_RT": {
+      "joblib": "models/trained/static_baseline_v4_generated_rt/mlp.joblib",
+      "onnx": "models/trained/static_baseline_v4_generated_rt/mlp.onnx"
+    },
+    "V5_generated_balanced": {
+      "joblib": "models/trained/static_baseline_v5_generated_balanced/mlp.joblib",
+      "onnx": "models/trained/static_baseline_v5_generated_balanced/mlp.onnx"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "experiment": "static_budget_v9_frames",
+  "seed": 20260713,
+  "sessions": {
+    "session_001": "Data/features/session_001",
+    "session_002_outdoor": "Data/features/session_002_outdoor"
+  },
+  "external": "Data/features/validation_external_video_001.npz",
+  "variants": {
+    "base_adaptive35_aug8": {
+      "feature_set": "base",
+      "augmentation_profile": "robust_v2",
+      "canonicalize_right_hand": false,
+      "frame_selection": {"mode": "adaptive", "fraction": 0.35, "minimum": 64, "maximum": 160},
+      "augmentations_per_real_frame": 8
+    },
+    "base_all_aug2": {
+      "feature_set": "base",
+      "augmentation_profile": "robust_v2",
+      "canonicalize_right_hand": false,
+      "frame_selection": {"mode": "fixed", "frames": 1000000},
+      "augmentations_per_real_frame": 2
+    },
+    "base_all_aug4": {
+      "feature_set": "base",
+      "augmentation_profile": "robust_v2",
+      "canonicalize_right_hand": false,
+      "frame_selection": {"mode": "fixed", "frames": 1000000},
+      "augmentations_per_real_frame": 4
+    },
+    "georh_adaptive35_aug8": {
+      "feature_set": "geo_v1",
+      "augmentation_profile": "robust_v3_right_hand",
+      "canonicalize_right_hand": true,
+      "frame_selection": {"mode": "adaptive", "fraction": 0.35, "minimum": 64, "maximum": 160},
+      "augmentations_per_real_frame": 8
+    },
+    "georh_all_aug2": {
+      "feature_set": "geo_v1",
+      "augmentation_profile": "robust_v3_right_hand",
+      "canonicalize_right_hand": true,
+      "frame_selection": {"mode": "fixed", "frames": 1000000},
+      "augmentations_per_real_frame": 2
+    },
+    "georh_all_aug4": {
+      "feature_set": "geo_v1",
+      "augmentation_profile": "robust_v3_right_hand",
+      "canonicalize_right_hand": true,
+      "frame_selection": {"mode": "fixed", "frames": 1000000},
+      "augmentations_per_real_frame": 4
+    }
+  },
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001
+}

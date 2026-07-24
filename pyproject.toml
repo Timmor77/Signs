@@ -17,8 +17,17 @@ dev = [
     "pytest>=8.3",
     "pytest-django>=4.11",
 ]
+ml = [
+    "joblib>=1.4,<2",
+    "matplotlib>=3.9,<4",
+    "mediapipe>=0.10.30,<0.11",
+    "numpy>=1.26,<3",
+    "onnxruntime>=1.20,<2",
+    "scikit-learn>=1.6,<2",
+    "skl2onnx>=1.18,<2",
+]
 
 [tool.pytest.ini_options]
-testpaths = ["apps/api/tests"]
+testpaths = ["apps/api/tests", "tests"]
 DJANGO_SETTINGS_MODULE = "config.settings"
-pythonpath = ["apps/api"]
+pythonpath = [".", "apps/api"]

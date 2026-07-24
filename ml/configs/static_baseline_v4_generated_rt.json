@@ -1,0 +1,21 @@
+{
+  "experiment": "static_baseline_v4_generated_rt",
+  "report_title": "Baseline statique V4 — apport synthétique R/T",
+  "seed": 20260713,
+  "samples_per_class": 64,
+  "augmentations_per_sample": 20,
+  "augmentation_profile": "robust_v2",
+  "generated_feature_file": "Data/features/generated_gemini_rt_v1.npz",
+  "generated_augmentations_by_label": {
+    "R": 16,
+    "T": 256
+  },
+  "possibly_contaminated_evaluation_labels": ["R", "T"],
+  "knn_k": 7,
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001
+}

@@ -1,0 +1,16 @@
+{
+  "experiment": "static_baseline_v2",
+  "report_title": "Baselines statiques landmarks — V2 augmentée",
+  "seed": 20260713,
+  "evaluation_note": "Après lecture des résultats V1, ce même jeu externe est réutilisé comme diagnostic de développement ; il ne constitue plus un test final vierge.",
+  "samples_per_class": 64,
+  "augmentations_per_sample": 20,
+  "augmentation_profile": "robust_v2",
+  "knn_k": 7,
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001
+}

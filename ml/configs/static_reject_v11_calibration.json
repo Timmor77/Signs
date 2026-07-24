@@ -1,0 +1,25 @@
+{
+  "experiment": "static_reject_v11_calibration",
+  "seed": 20260713,
+  "sessions": {
+    "session_001": "Data/features/session_001",
+    "session_002_outdoor": "Data/features/session_002_outdoor"
+  },
+  "model_config": {
+    "feature_set": "geo_v1",
+    "augmentation_profile": "robust_v3_right_hand",
+    "canonicalize_right_hand": true,
+    "frame_selection": {"mode": "fixed", "frames": 1000000},
+    "augmentations_per_real_frame": 2
+  },
+  "negative_motion_percentile": 60.0,
+  "thresholds": [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95],
+  "max_negative_false_positive_rate": 0.05,
+  "unknown": {"label": "UNKNOWN", "augmentations": 2, "max_per_session": 2000},
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001
+}

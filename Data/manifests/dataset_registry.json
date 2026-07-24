@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "datasets": [
+    {
+      "dataset_id": "real_session_001",
+      "kind": "real_video_session",
+      "subject_id": "subject_001",
+      "session_id": "session_001",
+      "environment": "indoor",
+      "labels": "A-Z",
+      "media_count": 26,
+      "split_status": "training_development",
+      "manifest": "Data/manifests/session_001.csv",
+      "feature_manifest": "Data/manifests/session_001_landmarks.csv"
+    },
+    {
+      "dataset_id": "validation_external_video_001",
+      "kind": "external_still_images",
+      "subject_id": "external_subject_unknown",
+      "session_id": "validation_external_video_001",
+      "labels": "A-Z",
+      "media_count": 26,
+      "split_status": "development_diagnostic_only",
+      "manifest": "Data/manifests/validation_external_video_001.csv"
+    },
+    {
+      "dataset_id": "generated_static_v2",
+      "kind": "synthetic_still_images",
+      "source_dataset_ids": ["validation_external_video_001"],
+      "labels": ["F", "R", "T", "V", "X", "Y"],
+      "media_count": 70,
+      "generators": {"chatgpt": 18, "gemini": 52},
+      "split_status": "training_only_non_publishable",
+      "manifest": "Data/manifests/generated_static_v2.csv"
+    },
+    {
+      "dataset_id": "real_session_002_outdoor",
+      "kind": "real_video_session",
+      "subject_id": "subject_001",
+      "session_id": "session_002_outdoor",
+      "environment": "outdoor",
+      "collection_date": "2026-07-14",
+      "device": "iPhone 16 Pro",
+      "labels": "A-Z",
+      "media_count": 26,
+      "split_status": "training_development",
+      "manifest": "Data/manifests/session_002_outdoor.csv",
+      "feature_manifest": "Data/manifests/session_002_outdoor_landmarks.csv",
+      "dynamic_manifest": "Data/manifests/session_002_outdoor_repetitions.csv"
+    },
+    {
+      "dataset_id": "real_session_003_signer_b",
+      "kind": "real_video_session",
+      "subject_id": "subject_002",
+      "session_id": "session_003_signer_b",
+      "environment": "unknown",
+      "collection_date": "2026-07-15",
+      "device": "unknown",
+      "labels": "A-Z",
+      "media_count": 26,
+      "split_status": "signer_independent_test_holdout",
+      "training_allowed": false,
+      "notes": "Second signataire (petit frere), morphologie de main differente. Test signer-independent : jamais utilise a l'entrainement. J/P/Z non revises (extraction --static-only), reserves au seul modele statique.",
+      "manifest": "Data/manifests/session_003_signer_b.csv",
+      "feature_manifest": "Data/manifests/session_003_signer_b_landmarks.csv"
+    },
+    {
+      "dataset_id": "static_rgb_v1",
+      "kind": "derived_rgb_augmentation",
+      "source_dataset_ids": ["real_session_001"],
+      "media_count": 4416,
+      "split_status": "training_only",
+      "manifest": "Data/manifests/static_rgb_v1.csv"
+    },
+    {
+      "dataset_id": "static_rgb_session_002_outdoor_v1",
+      "kind": "derived_rgb_augmentation",
+      "source_dataset_ids": ["real_session_002_outdoor"],
+      "media_count": 4416,
+      "split_status": "training_only",
+      "manifest": "Data/manifests/static_rgb_session_002_outdoor_v1.csv"
+    }
+  ]
+}

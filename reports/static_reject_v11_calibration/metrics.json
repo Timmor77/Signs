@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "experiment": "static_reject_v11_calibration",
+  "protocol": "leave_one_session_out",
+  "model_config": {
+    "feature_set": "geo_v1",
+    "augmentation_profile": "robust_v3_right_hand",
+    "canonicalize_right_hand": true,
+    "frame_selection": {
+      "mode": "fixed",
+      "frames": 1000000
+    },
+    "augmentations_per_real_frame": 2
+  },
+  "negative_motion_percentile": 60.0,
+  "negative_counts": {
+    "session_001": {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 0,
+      "E": 0,
+      "F": 0,
+      "G": 0,
+      "H": 0,
+      "I": 0,
+      "J": 113,
+      "K": 0,
+      "L": 0,
+      "M": 0,
+      "N": 0,
+      "O": 0,
+      "P": 106,
+      "Q": 0,
+      "R": 0,
+      "S": 0,
+      "T": 0,
+      "U": 0,
+      "V": 0,
+      "W": 0,
+      "X": 0,
+      "Y": 0,
+      "Z": 96
+    },
+    "session_002_outdoor": {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 0,
+      "E": 0,
+      "F": 0,
+      "G": 0,
+      "H": 0,
+      "I": 0,
+      "J": 185,
+      "K": 0,
+      "L": 0,
+      "M": 0,
+      "N": 0,
+      "O": 0,
+      "P": 87,
+      "Q": 0,
+      "R": 0,
+      "S": 0,
+      "T": 0,
+      "U": 0,
+      "V": 0,
+      "W": 0,
+      "X": 0,
+      "Y": 0,
+      "Z": 51
+    }
+  },
+  "temperatures": {
+    "loso_holdout_session_001": 3.4969,
+    "loso_holdout_session_002_outdoor": 3.3887
+  },
+  "recommended_temperature_for_deployment": 3.4428,
+  "calibration": {
+    "loso_holdout_session_001": {
+      "temperature_self": 3.4969,
+      "temperature_applied_cross": 3.3887,
+      "uncalibrated": {
+        "nll": 1.34195077419281,
+        "ece_5_bins": 0.12397795789414509
+      },
+      "cross_calibrated": {
+        "nll": 0.5502777099609375,
+        "ece_5_bins": 0.05307053202554321
+      },
+      "self_calibrated_oracle": {
+        "nll": 0.5495947599411011,
+        "ece_5_bins": 0.04987193272873301
+      }
+    },
+    "loso_holdout_session_002_outdoor": {
+      "temperature_self": 3.3887,
+      "temperature_applied_cross": 3.4969,
+      "uncalibrated": {
+        "nll": 1.8947147130966187,
+        "ece_5_bins": 0.1791966331290593
+      },
+      "cross_calibrated": {
+        "nll": 0.843517541885376,
+        "ece_5_bins": 0.03333649940184252
+      },
+      "self_calibrated_oracle": {
+        "nll": 0.8426940441131592,
+        "ece_5_bins": 0.04013930553914517
+      }
+    }
+  },
+  "rejection_sweeps": {
+    "loso_holdout_session_001": [
+      {
+        "threshold": 0.5,
+        "letter_coverage": 0.9490572279192855,
+        "accuracy_on_accepted": 0.8661554548623214,
+        "negative_acceptance": 0.5904761904761905
+      },
+      {
+        "threshold": 0.55,
+        "letter_coverage": 0.9235858418789282,
+        "accuracy_on_accepted": 0.8771489971346705,
+        "negative_acceptance": 0.546031746031746
+      },
+      {
+        "threshold": 0.6,
+        "letter_coverage": 0.898114455838571,
+        "accuracy_on_accepted": 0.8880294659300184,
+        "negative_acceptance": 0.526984126984127
+      },
+      {
+        "threshold": 0.65,
+        "letter_coverage": 0.8766126364538538,
+        "accuracy_on_accepted": 0.8939622641509434,
+        "negative_acceptance": 0.5111111111111111
+      },
+      {
+        "threshold": 0.7,
+        "letter_coverage": 0.8531260337413166,
+        "accuracy_on_accepted": 0.9003489724699496,
+        "negative_acceptance": 0.473015873015873
+      },
+      {
+        "threshold": 0.75,
+        "letter_coverage": 0.8299702282500827,
+        "accuracy_on_accepted": 0.9011558389796732,
+        "negative_acceptance": 0.42857142857142855
+      },
+      {
+        "threshold": 0.8,
+        "letter_coverage": 0.7922593450215019,
+        "accuracy_on_accepted": 0.9022964509394572,
+        "negative_acceptance": 0.37142857142857144
+      },
+      {
+        "threshold": 0.85,
+        "letter_coverage": 0.7462785312603374,
+        "accuracy_on_accepted": 0.9051418439716312,
+        "negative_acceptance": 0.34285714285714286
+      },
+      {
+        "threshold": 0.9,
+        "letter_coverage": 0.6486933509758518,
+        "accuracy_on_accepted": 0.9337072921978582,
+        "negative_acceptance": 0.326984126984127
+      },
+      {
+        "threshold": 0.95,
+        "letter_coverage": 0.44194508766126367,
+        "accuracy_on_accepted": 0.9663173652694611,
+        "negative_acceptance": 0.2507936507936508
+      }
+    ],
+    "loso_holdout_session_002_outdoor": [
+      {
+        "threshold": 0.5,
+        "letter_coverage": 0.8597262952101662,
+        "accuracy_on_accepted": 0.8200682205798749,
+        "negative_acceptance": 0.7616099071207431
+      },
+      {
+        "threshold": 0.55,
+        "letter_coverage": 0.8176930596285436,
+        "accuracy_on_accepted": 0.8296473401075911,
+        "negative_acceptance": 0.7430340557275542
+      },
+      {
+        "threshold": 0.6,
+        "letter_coverage": 0.7680840664711632,
+        "accuracy_on_accepted": 0.844097995545657,
+        "negative_acceptance": 0.7337461300309598
+      },
+      {
+        "threshold": 0.65,
+        "letter_coverage": 0.7226295210166178,
+        "accuracy_on_accepted": 0.8637132228610078,
+        "negative_acceptance": 0.6842105263157895
+      },
+      {
+        "threshold": 0.7,
+        "letter_coverage": 0.6732649071358748,
+        "accuracy_on_accepted": 0.8747731397459165,
+        "negative_acceptance": 0.6563467492260062
+      },
+      {
+        "threshold": 0.75,
+        "letter_coverage": 0.6334310850439883,
+        "accuracy_on_accepted": 0.8865740740740741,
+        "negative_acceptance": 0.6099071207430341
+      },
+      {
+        "threshold": 0.8,
+        "letter_coverage": 0.5669599217986315,
+        "accuracy_on_accepted": 0.8982758620689655,
+        "negative_acceptance": 0.5882352941176471
+      },
+      {
+        "threshold": 0.85,
+        "letter_coverage": 0.4670087976539589,
+        "accuracy_on_accepted": 0.9063317634746206,
+        "negative_acceptance": 0.4520123839009288
+      },
+      {
+        "threshold": 0.9,
+        "letter_coverage": 0.35459433040078203,
+        "accuracy_on_accepted": 0.8938662991040661,
+        "negative_acceptance": 0.21981424148606812
+      },
+      {
+        "threshold": 0.95,
+        "letter_coverage": 0.145405669599218,
+        "accuracy_on_accepted": 0.8336134453781513,
+        "negative_acceptance": 0.009287925696594427
+      }
+    ]
+  },
+  "recommended_threshold": {
+    "threshold": 0.95,
+    "meets_target": false,
+    "per_direction": {
+      "loso_holdout_session_001": {
+        "threshold": 0.95,
+        "letter_coverage": 0.44194508766126367,
+        "accuracy_on_accepted": 0.9663173652694611,
+        "negative_acceptance": 0.2507936507936508
+      },
+      "loso_holdout_session_002_outdoor": {
+        "threshold": 0.95,
+        "letter_coverage": 0.145405669599218,
+        "accuracy_on_accepted": 0.8336134453781513,
+        "negative_acceptance": 0.009287925696594427
+      }
+    }
+  },
+  "unknown_class_variant": {
+    "loso_holdout_session_001": {
+      "letters_video_top1": 0.8260869565217391,
+      "letters_frame_accuracy": 0.827323850479656,
+      "letter_frames_sent_to_unknown": 0.04068805822031095,
+      "negative_rejection_rate": 0.49206349206349204,
+      "training_seconds_total": 36.346
+    },
+    "loso_holdout_session_002_outdoor": {
+      "letters_video_top1": 0.782608695652174,
+      "letters_frame_accuracy": 0.6913489736070382,
+      "letter_frames_sent_to_unknown": 0.11485826001955034,
+      "negative_rejection_rate": 0.6780185758513931,
+      "training_seconds_total": 26.793
+    }
+  },
+  "notes": [
+    "Les negatifs sont bruites : transitions a fort mouvement et retours J/P/Z, pas des gestes hors vocabulaire varies.",
+    "La temperature appliquee a chaque direction est ajustee sur l'autre direction (aucune fuite).",
+    "Il n'existe pas encore de negatifs no_hand : l'absence de main est geree en amont par MediaPipe."
+  ]
+}

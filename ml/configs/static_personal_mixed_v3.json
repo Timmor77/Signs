@@ -1,0 +1,21 @@
+{
+  "experiment": "static_personal_mixed_v3",
+  "seed": 20260713,
+  "session_samples_per_class": 64,
+  "session_augmentations_per_sample": 20,
+  "external_augmentations_per_sample": 256,
+  "augmentation_profile": "robust_v2",
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001,
+  "local_training_override": {
+    "source": "validation_external_video_001",
+    "reason": "explicit user request for a local personal experiment",
+    "publishable": false,
+    "evaluation_allowed": false,
+    "dynamic_snapshots_excluded": ["J", "P", "Z"]
+  }
+}

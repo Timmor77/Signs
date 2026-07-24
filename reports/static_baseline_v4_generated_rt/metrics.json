@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "experiment": "static_baseline_v4_generated_rt",
+  "dataset": {
+    "session_real_samples": 1472,
+    "session_augmented_samples": 30912,
+    "generated": {
+      "R": {
+        "real": 16,
+        "augmentations_per_image": 16,
+        "training_examples": 272
+      },
+      "T": {
+        "real": 1,
+        "augmentations_per_image": 256,
+        "training_examples": 257
+      }
+    },
+    "combined_training_samples": 31441,
+    "external_evaluation_samples": 23,
+    "clean_evaluation_samples": 21,
+    "direct_validation_images_in_train": 0
+  },
+  "full_diagnostic_models": [
+    {
+      "model": "Prototype",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.43478260869565216,
+      "macro_f1": 0.34057971014492755,
+      "top3_accuracy": 0.5652173913043478,
+      "mean_confidence": 0.5044509768486023,
+      "negative_log_likelihood": 3.6405375003814697,
+      "multiclass_brier": 0.7620472463338954,
+      "ece_5_bins": 0.17887102520984155
+    },
+    {
+      "model": "k-NN-7",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.6086956521739131,
+      "macro_f1": 0.4956521739130434,
+      "top3_accuracy": 0.782608695652174,
+      "mean_confidence": 0.8161827066549939,
+      "negative_log_likelihood": 6.5863977177663955,
+      "multiclass_brier": 0.7373185541968111,
+      "ece_5_bins": 0.3499398310447326
+    },
+    {
+      "model": "MLP",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.8260869565217391,
+      "macro_f1": 0.7681159420289854,
+      "top3_accuracy": 0.9565217391304348,
+      "mean_confidence": 0.9639489650726318,
+      "negative_log_likelihood": 1.749849557876587,
+      "multiclass_brier": 0.33982210758742826,
+      "ece_5_bins": 0.1378620240999305
+    }
+  ],
+  "clean_subset_models": [
+    {
+      "model": "Prototype",
+      "samples": 21,
+      "classes": 23,
+      "accuracy": 0.47619047619047616,
+      "macro_f1": 0.3507246376811594,
+      "top3_accuracy": 0.6190476190476191,
+      "mean_confidence": 0.5093461275100708,
+      "negative_log_likelihood": 2.9353249073028564,
+      "multiclass_brier": 0.7090204103142144,
+      "ece_5_bins": 0.15275852595056805,
+      "evaluated_true_classes": 21,
+      "excluded_true_labels": [
+        "R",
+        "T"
+      ]
+    },
+    {
+      "model": "k-NN-7",
+      "samples": 21,
+      "classes": 23,
+      "accuracy": 0.6190476190476191,
+      "macro_f1": 0.49275362318840576,
+      "top3_accuracy": 0.7619047619047619,
+      "mean_confidence": 0.8247525339279479,
+      "negative_log_likelihood": 7.156582969187388,
+      "multiclass_brier": 0.7716780738861969,
+      "ece_5_bins": 0.40481024545746686,
+      "evaluated_true_classes": 21,
+      "excluded_true_labels": [
+        "R",
+        "T"
+      ]
+    },
+    {
+      "model": "MLP",
+      "samples": 21,
+      "classes": 23,
+      "accuracy": 0.8095238095238095,
+      "macro_f1": 0.7101449275362318,
+      "top3_accuracy": 0.9523809523809523,
+      "mean_confidence": 0.9605215787887573,
+      "negative_log_likelihood": 1.916495680809021,
+      "multiclass_brier": 0.37218611627024156,
+      "ece_5_bins": 0.15099790834245233,
+      "evaluated_true_classes": 21,
+      "excluded_true_labels": [
+        "R",
+        "T"
+      ]
+    }
+  ],
+  "evaluation_policy": {
+    "full_23": "diagnostic only because generated references may derive from validation R/T",
+    "clean_21": "primary comparison excluding true labels R and T"
+  },
+  "export": {
+    "onnx_size_kb": 146.9814453125,
+    "onnx_max_probability_error": 4.172325134277344e-07,
+    "onnx_labels_equal": true,
+    "latency_p50_ms": 0.0808,
+    "latency_p95_ms": 0.14166999999999993
+  }
+}

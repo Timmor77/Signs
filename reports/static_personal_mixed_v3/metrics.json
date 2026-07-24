@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "experiment": "static_personal_mixed_v3",
+  "status": "local_non_publishable",
+  "dataset": {
+    "classes": 23,
+    "session_real_samples": 1472,
+    "session_augmented_samples": 30912,
+    "external_real_samples": 23,
+    "external_augmented_samples": 5911,
+    "combined_training_samples": 36823,
+    "dynamic_excluded": [
+      "J",
+      "P",
+      "Z"
+    ]
+  },
+  "diagnostics": {
+    "external_training_reconstruction": 1.0,
+    "warning": "training reconstruction, not evaluation accuracy",
+    "onnx_size_kb": 146.9814453125,
+    "onnx_max_probability_error": 1.1920928955078125e-07,
+    "onnx_labels_equal": true,
+    "latency_p50_ms": 0.0898,
+    "latency_p95_ms": 0.21304999999999968
+  },
+  "policy": {
+    "source": "validation_external_video_001",
+    "reason": "explicit user request for a local personal experiment",
+    "publishable": false,
+    "evaluation_allowed": false,
+    "dynamic_snapshots_excluded": [
+      "J",
+      "P",
+      "Z"
+    ]
+  }
+}

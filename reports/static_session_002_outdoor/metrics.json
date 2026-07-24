@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "real_session_002_outdoor",
+  "session_id": "session_002_outdoor",
+  "split": "held_out_development_session",
+  "unit_of_evaluation": "one_aggregated_prediction_per_letter_video",
+  "selected_frames_by_label": {
+    "A": 64,
+    "B": 64,
+    "C": 64,
+    "D": 64,
+    "E": 64,
+    "F": 64,
+    "G": 64,
+    "H": 64,
+    "I": 64,
+    "K": 64,
+    "L": 64,
+    "M": 64,
+    "N": 64,
+    "O": 64,
+    "Q": 64,
+    "R": 64,
+    "S": 64,
+    "T": 64,
+    "U": 64,
+    "V": 64,
+    "W": 64,
+    "X": 64,
+    "Y": 64
+  },
+  "models": [
+    {
+      "model": "V2_real_only",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.8260869565217391,
+      "macro_f1": 0.7753623188405797,
+      "top3_accuracy": 1.0,
+      "mean_confidence": 0.8848482370376587,
+      "negative_log_likelihood": 0.5991579294204712,
+      "multiclass_brier": 0.23385024037692392,
+      "ece_5_bins": 0.05876124034757201,
+      "aggregation": "mean_probability_per_letter_video"
+    },
+    {
+      "model": "V4_generated_RT",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.782608695652174,
+      "macro_f1": 0.717391304347826,
+      "top3_accuracy": 1.0,
+      "mean_confidence": 0.8660236597061157,
+      "negative_log_likelihood": 0.41556602716445923,
+      "multiclass_brier": 0.23813947530070817,
+      "ece_5_bins": 0.08806362618570741,
+      "aggregation": "mean_probability_per_letter_video"
+    },
+    {
+      "model": "V5_generated_balanced",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.8695652173913043,
+      "macro_f1": 0.8260869565217391,
+      "top3_accuracy": 1.0,
+      "mean_confidence": 0.87125563621521,
+      "negative_log_likelihood": 0.34309789538383484,
+      "multiclass_brier": 0.19080430129921083,
+      "ece_5_bins": 0.0604717861051145,
+      "aggregation": "mean_probability_per_letter_video"
+    }
+  ],
+  "onnx_parity": {
+    "V2_real_only": {
+      "max_probability_error": 2.8014183044433594e-06,
+      "labels_equal": true
+    },
+    "V4_generated_RT": {
+      "max_probability_error": 4.887580871582031e-06,
+      "labels_equal": true
+    },
+    "V5_generated_balanced": {
+      "max_probability_error": 3.337860107421875e-06,
+      "labels_equal": true
+    }
+  }
+}

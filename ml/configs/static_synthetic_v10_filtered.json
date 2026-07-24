@@ -1,0 +1,24 @@
+{
+  "experiment": "static_synthetic_v10_filtered",
+  "seed": 20260713,
+  "sessions": {
+    "session_001": "Data/features/session_001",
+    "session_002_outdoor": "Data/features/session_002_outdoor"
+  },
+  "external": "Data/features/validation_external_video_001.npz",
+  "generated_feature_file": "Data/features/generated_static_v2.npz",
+  "data_config": {
+    "feature_set": "geo_v1",
+    "augmentation_profile": "robust_v3_right_hand",
+    "canonicalize_right_hand": true,
+    "frame_selection": {"mode": "fixed", "frames": 1000000},
+    "augmentations_per_real_frame": 2
+  },
+  "synthetic_augmentations": 4,
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001
+}

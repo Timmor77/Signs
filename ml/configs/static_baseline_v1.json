@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "evaluation_note": "Les captures externes n'ont servi ni au réglage ni au choix des hyperparamètres de cette V1.",
+  "samples_per_class": 24,
+  "augmentations_per_sample": 12,
+  "knn_k": 5,
+  "mlp_hidden_layers": [128, 64],
+  "mlp_alpha": 0.0001,
+  "mlp_batch_size": 64,
+  "mlp_learning_rate": 0.001,
+  "mlp_max_iter": 500,
+  "mlp_tolerance": 0.00001
+}

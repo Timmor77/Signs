@@ -1,0 +1,39 @@
+{
+  "experiment": "static_geo_v8_features_handedness",
+  "seed": 20260713,
+  "sessions": {
+    "session_001": "Data/features/session_001",
+    "session_002_outdoor": "Data/features/session_002_outdoor"
+  },
+  "external": "Data/features/validation_external_video_001.npz",
+  "augmentations_per_real_frame": 8,
+  "frame_selection": {"mode": "adaptive", "fraction": 0.35, "minimum": 64, "maximum": 160},
+  "variants": {
+    "base": {
+      "feature_set": "base",
+      "augmentation_profile": "robust_v2",
+      "canonicalize_right_hand": false
+    },
+    "right_hand": {
+      "feature_set": "base",
+      "augmentation_profile": "robust_v3_right_hand",
+      "canonicalize_right_hand": true
+    },
+    "geo": {
+      "feature_set": "geo_v1",
+      "augmentation_profile": "robust_v2",
+      "canonicalize_right_hand": false
+    },
+    "geo_right_hand": {
+      "feature_set": "geo_v1",
+      "augmentation_profile": "robust_v3_right_hand",
+      "canonicalize_right_hand": true
+    }
+  },
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001
+}

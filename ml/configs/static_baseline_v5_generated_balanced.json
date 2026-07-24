@@ -1,0 +1,26 @@
+{
+  "experiment": "static_baseline_v5_generated_balanced",
+  "report_title": "Baseline statique V5 — synthétique équilibré et tracé",
+  "version_label": "V5",
+  "seed": 20260713,
+  "samples_per_class": 64,
+  "augmentations_per_sample": 20,
+  "augmentation_profile": "robust_v2",
+  "generated_feature_file": "Data/features/generated_static_v2.npz",
+  "generated_augmentations_by_label": {
+    "F": 53,
+    "R": 16,
+    "T": 29,
+    "V": 17,
+    "X": 29,
+    "Y": 16
+  },
+  "possibly_contaminated_evaluation_labels": ["F", "R", "T", "V", "X", "Y"],
+  "knn_k": 7,
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001
+}

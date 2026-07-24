@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "experiment": "static_baseline_v2",
+  "seed": 20260713,
+  "dataset": {
+    "classes": 23,
+    "real_train_samples": 1472,
+    "augmented_train_samples": 30912,
+    "external_samples": 23,
+    "samples_per_class": 64,
+    "stable_candidates": 3023,
+    "feature_dimensions": 84,
+    "train_groups": [
+      "session_001"
+    ],
+    "evaluation_groups": [
+      "validation_external_video_001"
+    ],
+    "dynamic_excluded": [
+      "J",
+      "P",
+      "Z"
+    ]
+  },
+  "models": [
+    {
+      "model": "Prototype",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.43478260869565216,
+      "macro_f1": 0.32608695652173914,
+      "top3_accuracy": 0.5217391304347826,
+      "mean_confidence": 0.5229278206825256,
+      "negative_log_likelihood": 3.9332807064056396,
+      "multiclass_brier": 0.7597874104828352,
+      "ece_5_bins": 0.21721405568330185
+    },
+    {
+      "model": "k-NN-7",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.6086956521739131,
+      "macro_f1": 0.49275362318840576,
+      "top3_accuracy": 0.7391304347826086,
+      "mean_confidence": 0.8076378504079856,
+      "negative_log_likelihood": 7.448429855689678,
+      "multiclass_brier": 0.7618358986859001,
+      "ece_5_bins": 0.3782101453830622
+    },
+    {
+      "model": "MLP",
+      "samples": 23,
+      "classes": 23,
+      "accuracy": 0.6956521739130435,
+      "macro_f1": 0.6231884057971014,
+      "top3_accuracy": 0.9130434782608695,
+      "mean_confidence": 0.9380807280540466,
+      "negative_log_likelihood": 1.8963457345962524,
+      "multiclass_brier": 0.4587888756525938,
+      "ece_5_bins": 0.24242850619813666
+    }
+  ],
+  "latency": [
+    {
+      "model": "Prototype",
+      "p50_ms": 0.2915,
+      "p95_ms": 0.5438549999999999,
+      "runs": 500,
+      "size_kb": 7.126953125
+    },
+    {
+      "model": "k-NN-7",
+      "p50_ms": 0.61035,
+      "p95_ms": 1.1379499999999996,
+      "runs": 500,
+      "size_kb": 323.28515625
+    },
+    {
+      "model": "MLP ONNX",
+      "p50_ms": 0.06595000000000001,
+      "p95_ms": 0.15240999999999988,
+      "runs": 500,
+      "size_kb": 146.9814453125
+    }
+  ],
+  "export": {
+    "onnx_size_kb": 146.9814453125,
+    "onnx_max_probability_error": 2.384185791015625e-07,
+    "onnx_labels_equal": true
+  },
+  "mlp_iterations": 49,
+  "limitations": [
+    "single training signer and session",
+    "one external screenshot per static class",
+    "external source license unknown",
+    "no unknown or no_hand negatives",
+    "confidence metrics descriptive only"
+  ]
+}
