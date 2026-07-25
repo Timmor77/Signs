@@ -4,6 +4,7 @@ import {
   PredictionSmoother,
   STATIC_LABELS,
   encodeHandShape,
+  firstHandLandmarks,
   topK,
 } from "./staticAlphabet";
 
@@ -144,7 +145,7 @@ export function useStaticRecognition() {
       if (busy || video.readyState < 2 || video.currentTime === lastVideoTime) return;
       lastVideoTime = video.currentTime;
       const detection = engine.landmarker.detectForVideo(video, performance.now());
-      const landmarks = detection.handLandmarks?.[0];
+      const landmarks = firstHandLandmarks(detection);
       drawOverlay(canvas, video, landmarks);
       framesSinceStamp += 1;
       const now = performance.now();

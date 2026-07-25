@@ -15,6 +15,14 @@ export const HAND_CONNECTIONS = [
   [13, 17], [17, 18], [18, 19], [19, 20], [0, 17],
 ];
 
+// Landmarks de la première main d'un résultat MediaPipe.
+// tasks-vision expose `landmarks` ; `handLandmarks` n'existe plus depuis la
+// 0.10 et lire ce nom rendait la reconnaissance muette sans lever d'erreur.
+// On accepte les deux pour survivre à une montée de version.
+export function firstHandLandmarks(detection) {
+  return detection?.landmarks?.[0] ?? detection?.handLandmarks?.[0] ?? null;
+}
+
 // Centre au poignet, normalise par la taille 2D de la paume, aplatit en
 // 63 coordonnées + 21 indicateurs de présence (84 features).
 export function encodeHandShape(landmarks) {
