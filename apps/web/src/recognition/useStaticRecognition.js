@@ -16,7 +16,7 @@ const MODEL_URL = "/models/static-alphabet.onnx";
 const MANIFEST_URL = "/models/static-alphabet.manifest.json";
 const LANDMARKER_URL = "/models/hand_landmarker.task";
 const MEDIAPIPE_WASM = "/vendor/mediapipe-wasm";
-// Frames pendant lesquelles on cherche activement a reprendre une main perdue.
+// Au-dela, on considere que le cadre est vide plutot qu'une main juste perdue.
 const RECOVERY_FRAMES = 20;
 
 async function createEngine() {
@@ -36,28 +36,22 @@ async function createEngine() {
     FilesetResolver.forVisionTasks(MEDIAPIPE_WASM),
     ort.InferenceSession.create(MODEL_URL, { executionProviders: ["wasm"] }),
   ]);
+  // Seuils mesures sur 23 lettres x 8 frames reelles, transitions floutees
+  // comprises : 0,50 laissait 6,5 % des frames sans main et une lettre jamais
+  // detectee ; 0,30 tombe a 2,2 % et zero lettre perdue, a cout identique.
+  // Descendre a 0,15 n'ameliore plus rien.
+  //
+  // Un second detecteur en mode IMAGE avait ete essaye pour rattraper les
+  // pertes : il montait bien a 100 %, mais deux taches sur le meme module WASM
+  // se reinitialisent mutuellement — 86 ms par frame au lieu de 56, soit la
+  // moitie de la cadence pour 2 % de detection. Un seul detecteur, donc.
   const landmarker = await HandLandmarker.createFromOptions(vision, {
     baseOptions: { modelAssetPath: LANDMARKER_URL },
     runningMode: "VIDEO",
     numHands: 1,
-    minHandDetectionConfidence: 0.5,
-    // Presence et suivi volontairement plus bas que l'extraction : en direct on
-    // change de configuration en continu, et une transition floue suffisait a
-    // faire lacher le suivi — il fallait alors ressortir la main du cadre.
-    minHandPresenceConfidence: 0.35,
-    minTrackingConfidence: 0.35,
-  });
-  // Second detecteur, plus permissif, en mode IMAGE : quand le suivi temporel
-  // lache la main (pose fermee, paume masquee, main immobile), une detection
-  // isolee a 0,25 la rattrape. C'est la strategie exacte de l'extraction des
-  // donnees d'entrainement (ml/extract_landmarks.py) ; sans elle, l'inference
-  // etait plus stricte que l'entrainement.
-  const fallbackLandmarker = await HandLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: LANDMARKER_URL },
-    runningMode: "IMAGE",
-    numHands: 1,
-    minHandDetectionConfidence: 0.25,
-    minHandPresenceConfidence: 0.25,
+    minHandDetectionConfidence: 0.3,
+    minHandPresenceConfidence: 0.3,
+    minTrackingConfidence: 0.3,
   });
   const inputName = session.inputNames[0];
   const infer = async (features) => {
@@ -67,12 +61,7 @@ async function createEngine() {
     const probabilities = outputs[session.outputNames[1]].data;
     return Float64Array.from(probabilities);
   };
-  return { landmarker, fallbackLandmarker, infer, manifest, ort, session };
-}
-
-function closeEngine(engine) {
-  engine?.landmarker.close();
-  engine?.fallbackLandmarker.close();
+  return { landmarker, infer, manifest, ort, session };
 }
 
 function drawOverlay(canvas, video, landmarks) {
@@ -114,7 +103,7 @@ export function useStaticRecognition() {
     createEngine()
       .then((engine) => {
         if (cancelled) {
-          closeEngine(engine);
+          engine.landmarker.close();
           return;
         }
         engineRef.current = engine;
@@ -139,7 +128,7 @@ export function useStaticRecognition() {
     return () => {
       cancelled = true;
       loopRef.current.running = false;
-      closeEngine(engineRef.current);
+      engineRef.current?.landmarker.close();
       engineRef.current = null;
     };
   }, []);
@@ -169,18 +158,12 @@ export function useStaticRecognition() {
       if (busy || video.readyState < 2 || video.currentTime === lastVideoTime) return;
       lastVideoTime = video.currentTime;
       const detection = engine.landmarker.detectForVideo(video, performance.now());
-      let landmarks = firstHandLandmarks(detection);
+      const landmarks = firstHandLandmarks(detection);
       if (landmarks) {
         missed = 0;
         hadHand = true;
       } else {
-        // Une main vient d'etre perdue : on relance une detection complete a
-        // chaque frame pour la reprendre tout de suite. Passe une seconde sans
-        // rien, le cadre est probablement vide et une frame sur cinq suffit.
         missed += 1;
-        if (missed <= RECOVERY_FRAMES || missed % 5 === 0) {
-          landmarks = firstHandLandmarks(engine.fallbackLandmarker.detect(video));
-        }
       }
       drawOverlay(canvas, video, landmarks);
       framesSinceStamp += 1;
