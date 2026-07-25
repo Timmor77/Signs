@@ -9,6 +9,7 @@ import {
   Compass,
   Cpu,
   GithubLogo,
+  HandWaving,
   House,
   Info,
   List,
@@ -47,9 +48,9 @@ function Sidebar({ active, onNavigate, open, onClose, collapsed, onToggleCollaps
   return (
     <aside className={`sidebar ${open ? "is-open" : ""} ${collapsed ? "is-collapsed" : ""}`} aria-label="Navigation principale">
       <button className="mobile-close" onClick={onClose} aria-label="Fermer le menu"><X size={22} /></button>
-      <button className="brand" onClick={() => onNavigate("accueil")} aria-label="Signes, accueil">
+      <button className="brand" onClick={() => onNavigate("accueil")} aria-label="Signs, accueil">
         <span className="brand-mark" aria-hidden="true"><span /><span /><span /></span>
-        <span className="brand-name">Signes</span>
+        <span className="brand-name">Signs</span>
       </button>
       <nav>
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
@@ -152,11 +153,25 @@ function Explore({ onPractice }) {
         {visible.map((l, i) => {
           const dynamic = DYNAMIC_LETTERS.includes(l);
           return (
-            <button key={l} style={{ "--delay": `${i * 20}ms` }} onClick={() => onPractice(l)} title={dynamic ? `${l} — bientôt en direct` : `Pratiquer la lettre ${l}`}>
-              {ALPHABET_IMAGES_READY && !dynamic
-                ? <img className="tile-img" src={letterImagePath(l)} alt={`Lettre ${l} en LSF`} loading="lazy" />
-                : <span className="tile-glyph">{l}</span>}
-              <span className="tile-label"><b>{l}</b><small>{dynamic ? "Bientôt" : "Pratiquer"}</small></span>
+            <button
+              key={l}
+              style={{ "--delay": `${i * 25}ms` }}
+              className={dynamic ? "is-dynamic" : ""}
+              disabled={dynamic}
+              onClick={dynamic ? undefined : () => onPractice(l)}
+              title={dynamic ? `${l} — lettre en mouvement, reconnaissance à venir` : `Pratiquer la lettre ${l}`}
+            >
+              <span className="tile-media">
+                {ALPHABET_IMAGES_READY
+                  ? <img className="tile-img" src={letterImagePath(l)} alt={`Configuration de la main pour la lettre ${l} en LSF`} loading="lazy" />
+                  : <span className="tile-glyph">{l}</span>}
+                {dynamic && <span className="tile-motion"><HandWaving size={12} weight="fill" /> mouvement</span>}
+              </span>
+              <span className="tile-foot">
+                <span className="tile-letter">{l}</span>
+                <span className="tile-action">{dynamic ? "Bientôt" : "Pratiquer"}</span>
+              </span>
+              <span className="tile-hint">{LETTERS[l].tip}</span>
             </button>
           );
         })}
@@ -171,7 +186,7 @@ function About({ onNavigate }) {
     <section className="content-page about-page page-enter">
       <p className="eyebrow">Le projet</p>
       <h1>Apprendre la LSF, <em>en local et en direct.</em></h1>
-      <p className="lead">Signes est une plateforme à code ouvert pour apprendre l’alphabet de la Langue des Signes Française. Sa particularité : un modèle de reconnaissance qui tourne <strong>entièrement dans votre navigateur</strong> et valide vos gestes en temps réel — sans qu’aucune image ne quitte votre appareil.</p>
+      <p className="lead">Signs est une plateforme à code ouvert pour apprendre l’alphabet de la Langue des Signes Française. Sa particularité : un modèle de reconnaissance qui tourne <strong>entièrement dans votre navigateur</strong> et valide vos gestes en temps réel — sans qu’aucune image ne quitte votre appareil.</p>
 
       <div className="about-grid">
         <div className="about-card"><Cpu size={26} /><h3>100 % local</h3><p>MediaPipe extrait 21 points de la main, un réseau ONNX de 147 Ko prédit la lettre. Tout s’exécute côté client, à ~30 images/seconde.</p></div>
@@ -212,7 +227,7 @@ function Profile({ user, summary, onAuth, onLogout }) {
   if (!user) return <section className="content-page page-enter"><p className="eyebrow">Votre espace</p><h1>Gardez votre <em>progression.</em></h1><p className="lead">Créez gratuitement un compte pour retrouver vos leçons, vos révisions et vos résultats sur tous vos appareils.</p><button className="primary profile-auth" onClick={onAuth}>Créer mon compte <ArrowRight size={19} /></button></section>;
   const seconds = summary?.practice_seconds || 0;
   const duration = `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60).toString().padStart(2, "0")}`;
-  return <section className="content-page page-enter"><p className="eyebrow">Votre espace</p><h1>Profil & <em>progression.</em></h1><p className="lead">Retrouvez vos habitudes d’apprentissage et adaptez l’expérience à vos besoins.</p><div className="profile-summary"><div className="profile-initial">{(user.first_name || user.email)[0].toUpperCase()}</div><div><h2>{user.first_name || "Apprenant Signes"}</h2><p>{user.email} · Niveau {user.level === "beginner" ? "débutant" : user.level}</p></div></div><div className="stats"><div><ChartDonut size={28} /><strong>{summary?.completion_percent ?? 0}%</strong><span>du parcours terminé</span></div><div><BookOpen size={28} /><strong>{summary?.mastered_signs ?? 0}</strong><span>signes maîtrisés</span></div><div><Clock size={28} /><strong>{duration}</strong><span>de pratique</span></div></div><div className="profile-buttons"><button className="settings-button">Gérer mes préférences <ArrowRight size={19} /></button><button className="logout-button" onClick={onLogout}>Se déconnecter</button></div></section>;
+  return <section className="content-page page-enter"><p className="eyebrow">Votre espace</p><h1>Profil & <em>progression.</em></h1><p className="lead">Retrouvez vos habitudes d’apprentissage et adaptez l’expérience à vos besoins.</p><div className="profile-summary"><div className="profile-initial">{(user.first_name || user.email)[0].toUpperCase()}</div><div><h2>{user.first_name || "Apprenant"}</h2><p>{user.email} · Niveau {user.level === "beginner" ? "débutant" : user.level}</p></div></div><div className="stats"><div><ChartDonut size={28} /><strong>{summary?.completion_percent ?? 0}%</strong><span>du parcours terminé</span></div><div><BookOpen size={28} /><strong>{summary?.mastered_signs ?? 0}</strong><span>signes maîtrisés</span></div><div><Clock size={28} /><strong>{duration}</strong><span>de pratique</span></div></div><div className="profile-buttons"><button className="settings-button">Gérer mes préférences <ArrowRight size={19} /></button><button className="logout-button" onClick={onLogout}>Se déconnecter</button></div></section>;
 }
 
 function StepBody({ step, onPractice }) {
@@ -352,7 +367,7 @@ function AuthModal({ onClose, onSuccess }) {
     catch (err) { setError(err.message); }
     finally { setLoading(false); }
   };
-  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={onClose} aria-label="Fermer"><X size={22} /></button><p className="eyebrow">Votre espace Signes</p><h2 id="auth-title">{mode === "register" ? "Commencer gratuitement" : "Heureux de vous revoir"}</h2><p>{mode === "register" ? "Sauvegardez votre progression et reprenez sur tous vos appareils." : "Connectez-vous pour retrouver votre parcours."}</p><form onSubmit={submit}>{mode === "register" && <label>Prénom<input required autoComplete="given-name" value={form.first_name} onChange={(e) => setForm({...form, first_name:e.target.value})} /></label>}<label>Adresse email<input required type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({...form, email:e.target.value})} /></label><label>Mot de passe<input required minLength={10} type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={form.password} onChange={(e) => setForm({...form, password:e.target.value})} /></label>{error && <p className="form-error" role="alert">{error}</p>}<button className="auth-submit" disabled={loading}>{loading ? "Un instant…" : mode === "register" ? "Créer mon compte" : "Se connecter"}<ArrowRight size={18} /></button></form><button className="auth-switch" onClick={() => { setMode(mode === "register" ? "login" : "register"); setError(""); }}>{mode === "register" ? "J’ai déjà un compte" : "Créer un nouveau compte"}</button></section></div>;
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={onClose} aria-label="Fermer"><X size={22} /></button><p className="eyebrow">Votre espace Signs</p><h2 id="auth-title">{mode === "register" ? "Commencer gratuitement" : "Heureux de vous revoir"}</h2><p>{mode === "register" ? "Sauvegardez votre progression et reprenez sur tous vos appareils." : "Connectez-vous pour retrouver votre parcours."}</p><form onSubmit={submit}>{mode === "register" && <label>Prénom<input required autoComplete="given-name" value={form.first_name} onChange={(e) => setForm({...form, first_name:e.target.value})} /></label>}<label>Adresse email<input required type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({...form, email:e.target.value})} /></label><label>Mot de passe<input required minLength={10} type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={form.password} onChange={(e) => setForm({...form, password:e.target.value})} /></label>{error && <p className="form-error" role="alert">{error}</p>}<button className="auth-submit" disabled={loading}>{loading ? "Un instant…" : mode === "register" ? "Créer mon compte" : "Se connecter"}<ArrowRight size={18} /></button></form><button className="auth-switch" onClick={() => { setMode(mode === "register" ? "login" : "register"); setError(""); }}>{mode === "register" ? "J’ai déjà un compte" : "Créer un nouveau compte"}</button></section></div>;
 }
 
 export function App() {
