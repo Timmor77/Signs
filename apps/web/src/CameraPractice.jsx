@@ -23,6 +23,7 @@ export function CameraPractice({ initialLetter }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
+  const stageRef = useRef(null);
   const { modelStatus, result, start, stop } = useStaticRecognition();
 
   const startCamera = async () => {
@@ -53,43 +54,31 @@ export function CameraPractice({ initialLetter }) {
     if (matching && result.stableCount >= SUCCESS_FRAMES && !validated) setValidated(true);
   }, [matching, result.stableCount, validated]);
 
+  // `play()` peut résoudre avant que les dimensions du flux soient connues :
+  // c'est `loadedmetadata` qui fait foi pour caler le cadre sur la caméra.
+  const syncStageRatio = () => {
+    const video = videoRef.current;
+    if (!video?.videoWidth || !video.videoHeight) return;
+    stageRef.current?.style.setProperty("--cam-ratio", `${video.videoWidth} / ${video.videoHeight}`);
+  };
+
   const pickTarget = (letter) => {
     if (DYNAMIC_LETTERS.includes(letter)) return;
     setTarget(letter);
     setValidated(false);
   };
 
-  const detectionBody = useMemo(() => {
-    if (cameraState !== "live") return null;
+  // Un seul message à la fois, lu sans quitter la caméra des yeux.
+  const coach = useMemo(() => {
     if (!result.hand) {
-      return (
-        <div className="detect-empty">
-          <HandPalm size={30} />
-          <p>Placez votre main dans le cadre, paume visible.</p>
-        </div>
-      );
+      return result.lost
+        ? { tone: "lost", title: "Main perdue de vue", detail: "Ouvrez la main à plat une seconde : elle sera reprise." }
+        : { tone: "empty", title: "Aucune main détectée", detail: "Paume vers la caméra, main entière dans le cadre." };
     }
-    return (
-      <>
-        <div className="detect-headline">
-          <span className={`detect-letter ${matching ? "is-match" : ""}`}>{result.letter}</span>
-          <div>
-            <strong>{matching ? "C’est la bonne lettre !" : "Lettre reconnue"}</strong>
-            <small>Confiance lissée {Math.round(result.confidence * 100)} %</small>
-          </div>
-        </div>
-        <ul className="detect-top3" aria-label="Trois lettres les plus probables">
-          {result.top3.map(({ label, probability }) => (
-            <li key={label} className={label === target ? "is-target" : ""}>
-              <span>{label}</span>
-              <i><b style={{ width: `${Math.max(4, probability * 100)}%` }} /></i>
-              <small>{Math.round(probability * 100)} %</small>
-            </li>
-          ))}
-        </ul>
-      </>
-    );
-  }, [cameraState, result, matching, target]);
+    if (validated) return { tone: "done", title: "Lettre validée", detail: "Passez à la suivante quand vous voulez." };
+    if (matching) return { tone: "match", title: "C’est la bonne lettre", detail: "Tenez la pose un instant." };
+    return { tone: "seen", title: `Je lis un ${result.letter}`, detail: `Ajustez pour former le ${target}.` };
+  }, [result.hand, result.lost, result.letter, matching, validated, target]);
 
   return (
     <section className="content-page camera-page page-enter">
@@ -102,9 +91,33 @@ export function CameraPractice({ initialLetter }) {
 
       <div className="camera-layout">
         <div className="camera-column">
-          <div className={`camera-stage ${cameraState === "live" ? "is-live" : ""}`}>
-            <video ref={videoRef} autoPlay playsInline muted />
+          <div ref={stageRef} className={`camera-stage ${cameraState === "live" ? "is-live" : ""}`}>
+            <video ref={videoRef} autoPlay playsInline muted onLoadedMetadata={syncStageRatio} onResize={syncStageRatio} />
             <canvas ref={canvasRef} className="hand-overlay" aria-hidden="true" />
+
+            {cameraState === "live" && (
+              <div className="stage-hud">
+                <div className={`hud-target ${validated ? "is-validated" : ""}`}>
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="46" className="ring-track" />
+                    <circle cx="50" cy="50" r="46" className="ring-fill"
+                      strokeDasharray={`${holdProgress * 289} 289`} />
+                  </svg>
+                  {validated ? <Check size={26} weight="bold" /> : <span>{target}</span>}
+                </div>
+                <div className={`hud-status is-${coach.tone}`} aria-live="polite">
+                  <strong>{coach.title}</strong>
+                  <small>{coach.detail}</small>
+                </div>
+                {result.hand && (
+                  <div className={`hud-guess ${matching ? "is-match" : ""}`}>
+                    <span>{result.letter}</span>
+                    <small>{Math.round(result.confidence * 100)} %</small>
+                  </div>
+                )}
+              </div>
+            )}
+
             {cameraState !== "live" && (
               <div className="camera-empty">
                 <Camera size={38} />
@@ -135,31 +148,19 @@ export function CameraPractice({ initialLetter }) {
         <aside className="practice-panel">
           <div className="target-block">
             <p className="panel-label">Lettre à former</p>
-            <div className="target-row">
-              <div className={`target-letter ${validated ? "is-validated" : ""}`}
-                style={{ "--hold": holdProgress }}>
-                <svg viewBox="0 0 100 100" aria-hidden="true">
-                  <circle cx="50" cy="50" r="46" className="ring-track" />
-                  <circle cx="50" cy="50" r="46" className="ring-fill"
-                    strokeDasharray={`${holdProgress * 289} 289`} />
-                </svg>
-                {validated ? <Check size={40} weight="bold" /> : <span>{target}</span>}
-              </div>
-              <div className="target-copy">
-                <strong>{validated ? "Bravo, lettre validée !" : `Formez la lettre ${target}`}</strong>
-                <small>{validated ? "Passez à la suivante quand vous êtes prêt." : LETTERS[target].tip}</small>
-                <div className="target-actions">
-                  <button onClick={() => pickTarget(nextStaticLetter(target, -1))} aria-label="Lettre précédente">←</button>
-                  <button className={validated ? "pulse" : ""} onClick={() => pickTarget(nextStaticLetter(target, 1))}>
-                    Suivante <ArrowRight size={16} />
-                  </button>
-                  <button onClick={() => {
-                    let letter;
-                    do { letter = ALPHABET[Math.floor(Math.random() * 26)]; }
-                    while (DYNAMIC_LETTERS.includes(letter) || letter === target);
-                    pickTarget(letter);
-                  }} aria-label="Lettre aléatoire"><ArrowsClockwise size={17} /></button>
-                </div>
+            <div className="target-copy">
+              <strong>{target} — {LETTERS[target].tip}</strong>
+              <div className="target-actions">
+                <button onClick={() => pickTarget(nextStaticLetter(target, -1))} aria-label="Lettre précédente">←</button>
+                <button className={validated ? "pulse" : ""} onClick={() => pickTarget(nextStaticLetter(target, 1))}>
+                  Suivante <ArrowRight size={16} />
+                </button>
+                <button onClick={() => {
+                  let letter;
+                  do { letter = ALPHABET[Math.floor(Math.random() * 26)]; }
+                  while (DYNAMIC_LETTERS.includes(letter) || letter === target);
+                  pickTarget(letter);
+                }} aria-label="Lettre aléatoire"><ArrowsClockwise size={17} /></button>
               </div>
             </div>
             <div className="letter-chips" role="listbox" aria-label="Choisir une lettre">
@@ -180,10 +181,24 @@ export function CameraPractice({ initialLetter }) {
 
           <div className="detect-block" aria-live="polite">
             <p className="panel-label">Ce que voit le modèle</p>
-            {cameraState === "live" ? detectionBody : (
+            {cameraState === "live" && result.hand ? (
+              <ul className="detect-top3" aria-label="Trois lettres les plus probables">
+                {result.top3.map(({ label, probability }) => (
+                  <li key={label} className={label === target ? "is-target" : ""}>
+                    <span>{label}</span>
+                    <i><b style={{ width: `${Math.max(4, probability * 100)}%` }} /></i>
+                    <small>{Math.round(probability * 100)} %</small>
+                  </li>
+                ))}
+              </ul>
+            ) : (
               <div className="detect-empty">
-                <Camera size={26} />
-                <p>Activez la caméra pour voir la reconnaissance en direct.</p>
+                <HandPalm size={26} />
+                <p>
+                  {cameraState === "live"
+                    ? "Le classement des lettres s’affiche dès qu’une main est suivie."
+                    : "Activez la caméra pour voir la reconnaissance en direct."}
+                </p>
               </div>
             )}
           </div>

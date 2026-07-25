@@ -16,6 +16,8 @@ const MODEL_URL = "/models/static-alphabet.onnx";
 const MANIFEST_URL = "/models/static-alphabet.manifest.json";
 const LANDMARKER_URL = "/models/hand_landmarker.task";
 const MEDIAPIPE_WASM = "/vendor/mediapipe-wasm";
+// Frames pendant lesquelles on cherche activement a reprendre une main perdue.
+const RECOVERY_FRAMES = 20;
 
 async function createEngine() {
   const [{ FilesetResolver, HandLandmarker }, ort, manifest] = await Promise.all([
@@ -39,8 +41,11 @@ async function createEngine() {
     runningMode: "VIDEO",
     numHands: 1,
     minHandDetectionConfidence: 0.5,
-    minHandPresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
+    // Presence et suivi volontairement plus bas que l'extraction : en direct on
+    // change de configuration en continu, et une transition floue suffisait a
+    // faire lacher le suivi — il fallait alors ressortir la main du cadre.
+    minHandPresenceConfidence: 0.35,
+    minTrackingConfidence: 0.35,
   });
   // Second detecteur, plus permissif, en mode IMAGE : quand le suivi temporel
   // lache la main (pose fermee, paume masquee, main immobile), une detection
@@ -156,6 +161,7 @@ export function useStaticRecognition() {
     let fps = 0;
     let busy = false;
     let missed = 0;
+    let hadHand = false;
 
     const step = () => {
       if (!loopRef.current.running) return;
@@ -166,11 +172,13 @@ export function useStaticRecognition() {
       let landmarks = firstHandLandmarks(detection);
       if (landmarks) {
         missed = 0;
+        hadHand = true;
       } else {
-        // Rattrapage une frame sur trois seulement : cadre vide, il tournerait
-        // sinon en permanence pour rien et diviserait la cadence par deux.
+        // Une main vient d'etre perdue : on relance une detection complete a
+        // chaque frame pour la reprendre tout de suite. Passe une seconde sans
+        // rien, le cadre est probablement vide et une frame sur cinq suffit.
         missed += 1;
-        if (missed % 3 === 0) {
+        if (missed <= RECOVERY_FRAMES || missed % 5 === 0) {
           landmarks = firstHandLandmarks(engine.fallbackLandmarker.detect(video));
         }
       }
@@ -184,7 +192,9 @@ export function useStaticRecognition() {
       }
       if (!landmarks) {
         smootherRef.current.reset();
-        setResult({ hand: false, fps });
+        // `lost` distingue « je n'ai jamais vu de main » de « je viens de la
+        // perdre » : les deux appellent un message different a l'ecran.
+        setResult({ hand: false, fps, lost: hadHand && missed <= RECOVERY_FRAMES });
         return;
       }
       const features = encodeHandShape(landmarks);
