@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "model_id": "static_alphabet_base_v6",
-  "source_experiment": "static_multisession_v6_sweep/adaptive_35pct",
-  "decision_record": "reports/signer_independent_v12/REPORT.md",
+  "model_id": "static_alphabet_base_v14",
+  "source_experiment": "static_signers_v14/all_signers",
+  "decision_record": "reports/static_signers_v14/REPORT.md",
   "labels": [
     "A",
     "B",
@@ -46,16 +46,19 @@
     "description": "hand = landmarks image MediaPipe (x,y normalises, z relatif). centered = hand - hand[0]. palm_scale = norme 2D de (hand[9].xy - hand[0].xy). hand_shape = centered / palm_scale. Rejeter la frame si palm_scale < 1e-6.",
     "presence_mask": "1.0 pour chaque landmark fini, 0.0 sinon (coordonnees mises a 0)"
   },
-  "onnx_sha256": "524d5f40e150c750487e80f62ca7571b65ad6c6f1970cecfa9cd6ea1961c81dc",
+  "onnx_sha256": "ea9a03e78ec4143b7e1d7ada11abd91e93bf290319fa6a7416df2ad89ce34357",
   "onnx_size_bytes": 150509,
-  "export_parity_max_error": 8.344650268554688e-07,
+  "export_parity_max_error": 7.152557373046875e-07,
+  "training_subjects": [
+    "subject_001",
+    "subject_002"
+  ],
   "reference_scores": {
-    "data_val_dev_top1": 0.957,
-    "loso_cross_condition_top1": [
-      0.87,
-      0.826
-    ],
-    "signer_independent_v12_top1": 0.957,
-    "note": "Scores mono-signant + un signataire semi-independant. Pas une preuve de robustesse multi-population."
+    "cross_signer_estimate_top1": 0.902,
+    "loso_subject_folds_top1": {
+      "held_out_subject_002": 0.957,
+      "held_out_subject_001": 0.848
+    },
+    "note": "Estimation par validation croisee leave-one-subject-out sur deux signataires. Le modele livre a vu les deux : ce chiffre est une estimation, pas une mesure sur lui. Plis asymetriques (subject_001 fournit deux sessions, subject_002 une seule). Pas une preuve de robustesse multi-population."
   }
 }

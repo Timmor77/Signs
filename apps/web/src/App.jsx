@@ -183,10 +183,11 @@ function About({ onNavigate }) {
         <p className="eyebrow">Le vrai défi</p>
         <h2>Faire fonctionner le modèle sur <em>quelqu’un d’autre</em></h2>
         <p>Reconnaître les lettres d’<strong>une</strong> personne est facile. Le vrai problème de recherche, c’est la <strong>généralisation inter-signataires</strong> : un modèle qui atteint 99 % sur son propre auteur peut s’effondrer sur une main différente.</p>
-        <p>Pour l’attaquer honnêtement, un signataire entier a été <strong>tenu à l’écart de l’entraînement</strong> et gardé comme test. Sept protocoles ont été comparés (validation croisée LOSO, ensembles, features géométriques, calibration…). Résultat contre-intuitif : les <strong>features géométriques faites main dégradent</strong> le transfert vers une autre personne — elles mémorisent la morphologie du signataire. Ce sont les 63 coordonnées brutes normalisées qui généralisent le mieux.</p>
+        <p>Pour l’attaquer honnêtement, un signataire entier a été <strong>tenu à l’écart de l’entraînement</strong>. Sept protocoles ont été comparés (validation croisée, ensembles, features géométriques, calibration…). Résultat contre-intuitif : les <strong>features géométriques faites main dégradent</strong> le transfert vers une autre personne — elles mémorisent la morphologie du signataire. Ce sont les 63 coordonnées brutes normalisées qui généralisent le mieux.</p>
+        <p>Le modèle actuel apprend des <strong>deux signataires</strong>. Sa capacité à généraliser est donc <strong>estimée par validation croisée</strong>, chaque personne étant retirée de l’entraînement à tour de rôle — et non mesurée sur lui-même.</p>
         <div className="about-stats">
-          <div><strong>95,7 %</strong><span>précision sur une personne jamais vue à l’entraînement</span></div>
-          <div><strong>2,4·10⁻⁷</strong><span>écart de parité entre Python et le navigateur</span></div>
+          <div><strong>90,2 %</strong><span>estimation inter-signataires par validation croisée</span></div>
+          <div><strong>7,2·10⁻⁷</strong><span>écart de parité entre Python et l’ONNX embarqué</span></div>
           <div><strong>147 Ko</strong><span>taille du modèle embarqué</span></div>
         </div>
       </div>

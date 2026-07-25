@@ -14,7 +14,7 @@
 
 <p>
 <img alt="Modèle 147 Ko" src="https://img.shields.io/badge/mod%C3%A8le-147%20Ko-1559e8?style=flat-square">
-<img alt="Signataire inconnu 95,7%" src="https://img.shields.io/badge/signataire%20inconnu-95,7%25-16a34a?style=flat-square">
+<img alt="Inter-signataires 90,2%" src="https://img.shields.io/badge/inter--signataires-90,2%25-16a34a?style=flat-square">
 <img alt="48 tests" src="https://img.shields.io/badge/tests-48%20au%20vert-16a34a?style=flat-square">
 <img alt="Licence code ouvert" src="https://img.shields.io/badge/licence-code%20ouvert-d85e3c?style=flat-square">
 </p>
@@ -70,7 +70,7 @@ Tout ce qui précède s'exécute **dans l'onglet du navigateur**. La partie Pyth
 
 **2. L'agrégation temporelle a battu toutes les idées plus sophistiquées.** Moyenner les probabilités sur 9 frames fait mieux qu'un ensemble de 5 graines et que la TTA — deux techniques plus coûteuses pour *aucun* gain en top-1. Le stabilisateur le moins cher a gagné.
 
-**3. La parité est vérifiée, pas supposée.** Une fixture compare la sortie ONNX du navigateur à celle de scikit-learn à l'entraînement : écart de **2,4 × 10⁻⁷**. Tapez `await window.__signesParity()` dans la console de la page caméra pour le constater.
+**3. La parité est vérifiée, pas supposée.** L'export échoue bruyamment si la sortie ONNX dérive de celle de scikit-learn ; l'écart actuel est de **7,2 × 10⁻⁷**, avec des labels identiques. Une fixture accompagne le modèle pour vérifier aussi le navigateur : tapez `await window.__signesParity()` dans la console de la page caméra.
 
 </details>
 
@@ -78,29 +78,44 @@ Tout ce qui précède s'exécute **dans l'onglet du navigateur**. La partie Pyth
 
 Reconnaître les lettres d'**une** personne est facile — on atteint vite 99 % sur son propre auteur. Le problème de recherche, c'est la **généralisation inter-signataires** : un modèle surajusté à une main s'effondre sur une autre.
 
-Pour l'attaquer honnêtement, **un signataire entier a été tenu à l'écart de l'entraînement** et gardé comme test final. Sept protocoles ont été comparés : validation croisée *leave-one-session-out*, ensembles multi-graines, TTA, features géométriques, budget de frames, synthétique filtré, calibration par température.
+Pour l'attaquer honnêtement, **un second signataire a été entièrement tenu à l'écart de l'entraînement** et gardé comme test. Sept protocoles ont été comparés : validation croisée *leave-one-session-out*, ensembles multi-graines, TTA, features géométriques, budget de frames, synthétique filtré, calibration par température.
 
 Le résultat marquant est **contre-intuitif** :
 
 > [!IMPORTANT]
 > Les features géométriques faites main (distances entre doigts, angles, courbures) **améliorent** la métrique mono-signataire mais **dégradent** le transfert vers une autre personne — elles mémorisent la morphologie de la main de l'auteur.
 >
-> Ce sont les **63 coordonnées brutes normalisées** qui généralisent le mieux. Optimiser la métrique classique (LOSO) aurait fait choisir le *mauvais* modèle : c'est précisément pourquoi le test « autre personne » était indispensable.
+> Ce sont les **63 coordonnées brutes normalisées** qui généralisent le mieux. Optimiser la métrique classique (LOSO) aurait fait choisir le *mauvais* modèle : c'est précisément pourquoi le test inter-signataires était indispensable.
+
+Les deux signataires contribuent désormais à l'entraînement : la généralisation est donc **estimée par validation croisée leave-one-subject-out** plutôt que mesurée sur le modèle livré — la pratique standard : on valide de façon croisée pour estimer, puis on réentraîne sur tout pour déployer.
 
 <div align="center">
 
-| Précision sur une **personne inconnue** | Parité Python ↔ navigateur | Taille du modèle | Débit |
+| Estimation inter-signataires | Parité sklearn ↔ ONNX | Taille du modèle | Débit |
 |:--:|:--:|:--:|:--:|
-| **95,7 %** <br><sub>22 / 23 lettres</sub> | **2,4 × 10⁻⁷** <br><sub>vérifiée par fixture</sub> | **147 Ko** <br><sub>ONNX, sans quantisation</sub> | **~30 i/s** <br><sub>ordinateur courant</sub> |
+| **90,2 %** <br><sub>leave-one-subject-out</sub> | **7,2 × 10⁻⁷** <br><sub>vérifiée à l'export</sub> | **147 Ko** <br><sub>ONNX, sans quantisation</sub> | **~30 i/s** <br><sub>ordinateur courant</sub> |
 
 </div>
 
 <details>
-<summary><b>Les preuves : LOSO et cross-signataire tirent en sens inverse</b></summary>
+<summary><b>Les preuves — plis inter-signataires, et pourquoi le LOSO trompe</b></summary>
 
 <br>
 
-Quatre jeux de features, chacun évalué de trois façons — validation croisée mono-signataire (LOSO), la personne tenue à l'écart, et un jeu de référence secondaire :
+**Plis leave-one-subject-out.** Chaque signataire est retiré de l'entraînement à tour de rôle :
+
+| Pli | Entraîné sur | Exemples | Top-1 |
+|---|---|--:|--:|
+| Signataire B tenu à l'écart | 2 sessions (signataire A) | 27 864 | **95,7 %** |
+| Signataire A tenu à l'écart | 1 session (signataire B) | 11 988 | 84,8 % |
+
+Les plis sont **asymétriques** : le signataire A fournit deux sessions, le B une seule. Le pli faible est celui qui manque de données, pas la preuve qu'un sens serait intrinsèquement plus dur. **90,2 %** est la moyenne conservatrice, et c'est le chiffre annoncé plus haut. Le modèle déployé s'entraîne sur les 39 852 exemples des deux signataires.
+
+`R` ↔ `U` est désormais la seule confusion présente dans **les deux sens** — une limite des landmarks (doigts croisés, rotation du poignet), pas un problème de conception des features. C'est la cible d'une future branche RGB.
+
+<br>
+
+**Pourquoi la métrique classique aurait choisi le mauvais modèle.** Quatre jeux de features, évalués à l'époque où le signataire B était encore entièrement tenu à l'écart :
 
 | Jeu de features | Dim | **Personne inconnue** | LOSO (même personne) | Verdict |
 |---|--:|--:|--:|---|
@@ -111,14 +126,12 @@ Quatre jeux de features, chacun évalué de trois façons — validation croisé
 
 `base` a le **pire** score LOSO et le **meilleur** score cross-signataire. Sélectionner sur LOSO aurait fait livrer `geo_v1`. Chaque variante géométrique coûte au moins 4 points sur une nouvelle personne.
 
-`U → R` est la seule erreur commune aux quatre jeux — une limite des landmarks (occlusion du pouce et rotation), pas un problème de conception des features. C'est la cible d'une future branche RGB.
-
-Protocole complet et graphiques : [`reports/static_features_v13/`](reports/static_features_v13/) · journal V1 → V13 : [EXPERIMENTS.md](EXPERIMENTS.md)
+Protocoles complets et graphiques : [`reports/static_signers_v14/`](reports/static_signers_v14/) et [`reports/static_features_v13/`](reports/static_features_v13/) · journal V1 → V14 : [EXPERIMENTS.md](EXPERIMENTS.md)
 
 </details>
 
 > [!WARNING]
-> **Honnêteté méthodologique.** Le signataire de test est *semi-indépendant* — il a pu apprendre en copiant le style d'entraînement. Avec n = 23 lettres par personne, **une erreur = 4,3 points**. C'est un prototype validé sur deux signataires, pas une garantie multi-population. Les trois lettres dynamiques `J`, `P`, `Z` attendent un modèle temporel et sont affichées « bientôt » dans l'interface.
+> **Honnêteté méthodologique.** Avec seulement deux signataires, 90,2 % est une estimation sur deux plis, pas une garantie — et le second signataire est *semi-indépendant*, puisqu'il a pu apprendre en copiant le style du premier. Avec n = 23 lettres par personne, **une erreur = 4,3 points**. Les deux signataires entraînant désormais le modèle, **il ne reste aucune personne tenue à l'écart** : un chiffre réellement indépendant exigerait de recruter une troisième personne. Les lettres dynamiques `J`, `P`, `Z` attendent un modèle temporel et sont affichées « bientôt » dans l'interface.
 
 ## 🛠️ Stack
 
@@ -201,6 +214,7 @@ uv run --group ml --cache-dir .uv-cache python -m ml.train_static_synthetic_v10 
 uv run --group ml --cache-dir .uv-cache python -m ml.train_static_reject_v11     # calibration & rejet
 uv run --group ml --cache-dir .uv-cache python -m ml.evaluate_signer_independent_v12  # personne inconnue
 uv run --group ml --cache-dir .uv-cache python -m ml.train_static_features_v13   # verdict features (3 voies)
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_signers_v14    # validation croisee + modele final
 uv run --group ml --cache-dir .uv-cache python -m ml.export_web_model            # export ONNX + parité
 ```
 
@@ -214,7 +228,8 @@ Chacune écrit un `REPORT.md`, un `metrics.json` et des graphiques dans `reports
 <br>
 
 - **Les vidéos et features d'entraînement ne sont pas versionnées** (voir `.gitignore`). Seuls le code, les rapports, le modèle déployé et le fichier de *gouvernance* du dataset (`Data/manifests/dataset_registry.json`) le sont.
-- Le **signataire B** — la session tenue à l'écart — n'est **jamais** utilisé à l'entraînement (`training_allowed: false`) et ses captures restent locales. C'est garanti par un test automatisé, pas seulement par convention.
+- Le **signataire B** contribue à l'entraînement depuis la V14, avec un accord consigné (champ `consent` du registre). Cet accord couvre les poids du modèle, **pas** les captures brutes : celles-ci restent locales et non publiées, comme depuis le début.
+- En conséquence, le projet n'a **plus aucun signataire tenu à l'écart**. La généralisation est désormais estimée par validation croisée, et toute future sélection de modèle hérite de ce signal plus faible. C'est un arbitrage assumé et à sens unique, documenté dans [`reports/static_signers_v14/`](reports/static_signers_v14/).
 - Le jeu de validation externe est de licence inconnue : il reste local et sert de diagnostic de développement, jamais de test final publiable.
 - Les datasets ASL ne sont pas utilisés comme vérité terrain LSF. C'est une autre langue.
 - Le modèle de reconnaissance est une aide pédagogique. Il ne remplace pas un interprète qualifié.

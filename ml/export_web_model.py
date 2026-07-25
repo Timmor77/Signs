@@ -1,10 +1,11 @@
 """Exporte le modele statique retenu vers l'application web.
 
-Le modele deploye est la variante `base` (63 coordonnees + masque), retenue
-apres le test signer-independent V12 : c'est exactement le meilleur pipeline
-V6 (`adaptive_35pct`, deux sessions reelles, sans synthetique). Le script
-verifie la parite joblib/ONNX au moment de l'export, copie l'ONNX dans
-`apps/web/public/models/` et ecrit :
+Le modele deploye est la variante `base` (63 coordonnees + masque), confirmee
+par les V12/V13, entrainee sur les deux signataires (V14). Sa capacite a
+generaliser vers une nouvelle personne est estimee par validation croisee
+leave-one-subject-out, pas mesuree sur lui : il a vu les deux signataires.
+Le script verifie la parite joblib/ONNX au moment de l'export, copie l'ONNX
+dans `apps/web/public/models/` et ecrit :
 
 - `static-alphabet.manifest.json` : labels, contrat d'entree, normalisation a
   repliquer dans le navigateur et scores de reference ;
@@ -29,7 +30,7 @@ from ml.static_dataset import STATIC_LABELS, load_external_dataset
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--model-dir", type=Path, default=Path("models/trained/static_multisession_v6")
+        "--model-dir", type=Path, default=Path("models/trained/static_allsigners_v14")
     )
     parser.add_argument(
         "--web-dir", type=Path, default=Path("apps/web/public/models")
@@ -62,9 +63,9 @@ def main() -> None:
 
     manifest = {
         "schema_version": "1.0",
-        "model_id": "static_alphabet_base_v6",
-        "source_experiment": "static_multisession_v6_sweep/adaptive_35pct",
-        "decision_record": "reports/signer_independent_v12/REPORT.md",
+        "model_id": "static_alphabet_base_v14",
+        "source_experiment": "static_signers_v14/all_signers",
+        "decision_record": "reports/static_signers_v14/REPORT.md",
         "labels": list(STATIC_LABELS),
         "dynamic_letters_excluded": ["J", "P", "Z"],
         "input": {
@@ -84,13 +85,19 @@ def main() -> None:
         "onnx_sha256": hashlib.sha256(onnx_bytes).hexdigest(),
         "onnx_size_bytes": len(onnx_bytes),
         "export_parity_max_error": parity_error,
+        "training_subjects": ["subject_001", "subject_002"],
         "reference_scores": {
-            "data_val_dev_top1": 0.957,
-            "loso_cross_condition_top1": [0.870, 0.826],
-            "signer_independent_v12_top1": 0.957,
+            "cross_signer_estimate_top1": 0.902,
+            "loso_subject_folds_top1": {
+                "held_out_subject_002": 0.957,
+                "held_out_subject_001": 0.848,
+            },
             "note": (
-                "Scores mono-signant + un signataire semi-independant. "
-                "Pas une preuve de robustesse multi-population."
+                "Estimation par validation croisee leave-one-subject-out sur deux "
+                "signataires. Le modele livre a vu les deux : ce chiffre est une "
+                "estimation, pas une mesure sur lui. Plis asymetriques (subject_001 "
+                "fournit deux sessions, subject_002 une seule). Pas une preuve de "
+                "robustesse multi-population."
             ),
         },
     }

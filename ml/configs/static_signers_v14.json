@@ -1,0 +1,26 @@
+{
+  "experiment": "static_signers_v14",
+  "seed": 20260713,
+  "subjects": {
+    "subject_001": {
+      "session_001": "Data/features/session_001",
+      "session_002_outdoor": "Data/features/session_002_outdoor"
+    },
+    "subject_002": {
+      "session_003_signer_b": "Data/features/session_003_signer_b"
+    }
+  },
+  "external": "Data/features/validation_external_video_001.npz",
+  "frame_selection": {"mode": "adaptive", "fraction": 0.35, "minimum": 64, "maximum": 160},
+  "augmentation_profile": "robust_v2",
+  "augmentations_per_real_frame": 8,
+  "canonicalize_right_hand": false,
+  "feature_set": "base",
+  "mlp_hidden_layers": [192, 96],
+  "mlp_alpha": 0.0003,
+  "mlp_batch_size": 128,
+  "mlp_learning_rate": 0.0008,
+  "mlp_max_iter": 600,
+  "mlp_tolerance": 0.00001,
+  "model_dir": "models/trained/static_allsigners_v14"
+}

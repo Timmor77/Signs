@@ -58,9 +58,15 @@
       "device": "unknown",
       "labels": "A-Z",
       "media_count": 26,
-      "split_status": "signer_independent_test_holdout",
-      "training_allowed": false,
-      "notes": "Second signataire (petit frere), morphologie de main differente. Test signer-independent : jamais utilise a l'entrainement. J/P/Z non revises (extraction --static-only), reserves au seul modele statique.",
+      "split_status": "training_and_cross_validation",
+      "training_allowed": true,
+      "consent": {
+        "granted": true,
+        "recorded_on": "2026-07-25",
+        "scope": "entrainement du modele et publication des poids derives",
+        "excludes": "publication des captures brutes, qui restent locales"
+      },
+      "notes": "Second signataire (petit frere), morphologie de main differente. Utilise comme test signer-independent jusqu'a la V13, puis integre a l'entrainement en V14 apres accord. Depuis la V14 le projet n'a plus de signataire tenu a l'ecart : la generalisation est estimee par validation croisee leave-one-subject-out. J/P/Z non revises (extraction --static-only), reserves au seul modele statique.",
       "manifest": "Data/manifests/session_003_signer_b.csv",
       "feature_manifest": "Data/manifests/session_003_signer_b_landmarks.csv"
     },

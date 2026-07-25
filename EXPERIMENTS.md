@@ -267,3 +267,14 @@ phase 3D).
   entraînée abandonnée. Rapports : `reports/static_budget_v9_frames/`,
   `reports/static_synthetic_v10_filtered/`,
   `reports/static_reject_v11_calibration/`.
+- 2026-07-25 — V14 (`ml/train_static_signers_v14.py`) : le signataire B rejoint
+  l'entraînement avec son accord, le projet perd son unique personne tenue à
+  l'écart. Protocole standard : validation croisée *leave-one-subject-out* pour
+  estimer, réentraînement sur tout pour déployer. Plis 95,7 % (B tenu à
+  l'écart, 2 sessions au train) et 84,8 % (A tenu à l'écart, 1 seule session) →
+  **estimation inter-signataires 90,2 %**. Le premier pli reproduit exactement
+  la V12/V13, ce qui valide le pipeline. Modèle déployé réentraîné sur les
+  trois sessions (39 852 exemples), parité ONNX 7,2 × 10⁻⁷. `R ↔ U` désormais
+  présente dans les deux sens : confusion la plus robuste, cible RGB. Coût
+  assumé : plus aucun signataire vierge pour les futures sélections.
+  Rapport : `reports/static_signers_v14/REPORT.md`.

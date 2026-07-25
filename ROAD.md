@@ -751,6 +751,34 @@ Le détail des frames retenues est dans
   des recalculs de style paresseux pendant la QA ; les mesures ont été
   confirmées après rechargements complets.
 
+### 2026-07-25 — V14 modèle multi-signataires, fin du holdout
+
+- Le signataire B ayant donné son accord pour l'entraînement, le projet perd
+  son unique personne tenue à l'écart. Le 95,7 % « signataire jamais vu » des
+  V12/V13 ne peut donc plus être mesuré sur le modèle livré. Accord consigné
+  dans le champ `consent` de `Data/manifests/dataset_registry.json`
+  (`training_allowed` passe à `true`) ; il couvre les poids, **pas** la
+  publication des captures brutes, qui restent locales.
+- Protocole standard appliqué (`ml/train_static_signers_v14.py`) : validation
+  croisée *leave-one-subject-out* pour **estimer** la généralisation, puis
+  réentraînement sur toutes les données pour **déployer**.
+- Plis : signataire B tenu à l'écart **95,7 %** (entraîné sur 2 sessions,
+  27 864 exemples) — reproduit exactement la V12/V13 et valide le pipeline ;
+  signataire A tenu à l'écart **84,8 %** (entraîné sur 1 session, 11 988
+  exemples). **Estimation inter-signataires : 90,2 %.**
+- Les plis sont asymétriques : le pli faible est celui qui manque de données
+  d'entraînement, pas une preuve qu'un sens de transfert serait plus dur.
+- Modèle déployé réentraîné sur les trois sessions (39 852 exemples), parité
+  sklearn ↔ ONNX **7,2 × 10⁻⁷**, labels identiques, 147 Ko. `Data_val` passe
+  de 95,7 % à 91,3 % — référence secondaire saturée, écartée comme signal de
+  sélection depuis la V10, la baisse n'est pas interprétée.
+- `R ↔ U` apparaît désormais **dans les deux sens** : confusion la plus
+  robuste du projet, limite des landmarks, cible RGB.
+- **Coût assumé** : plus aucun signataire vierge. Toute future sélection
+  s'appuiera sur une validation croisée à deux sujets (23 lettres par pli,
+  une erreur = 4,3 points). Retrouver un test propre exige une troisième
+  personne. Rapport : `reports/static_signers_v14/REPORT.md`.
+
 ### 2026-07-15 — V13 features géométriques : piste close
 
 - Test de l'hypothèse « angles invariants à la morphologie » et du levier

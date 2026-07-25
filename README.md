@@ -14,7 +14,7 @@
 
 <p>
 <img alt="Model size 147 KB" src="https://img.shields.io/badge/model-147%20KB-1559e8?style=flat-square">
-<img alt="Unseen signer 95.7%" src="https://img.shields.io/badge/unseen%20signer-95.7%25-16a34a?style=flat-square">
+<img alt="Cross-signer 90.2%" src="https://img.shields.io/badge/cross--signer-90.2%25-16a34a?style=flat-square">
 <img alt="Tests 48 passing" src="https://img.shields.io/badge/tests-48%20passing-16a34a?style=flat-square">
 <img alt="Licence source-available" src="https://img.shields.io/badge/licence-source--available-d85e3c?style=flat-square">
 </p>
@@ -70,7 +70,7 @@ Everything above runs **in the browser tab**. The Python side exists only to tra
 
 **2. Temporal aggregation beat every fancier idea.** Averaging probabilities over 9 frames outperformed a 5-seed ensemble and test-time augmentation — both of which cost more compute for *no* top-1 gain. The cheapest stabiliser won.
 
-**3. Parity is verified, not assumed.** A fixture pins the browser's ONNX output against training-time scikit-learn output at **2.4 × 10⁻⁷**. Run `await window.__signesParity()` in the console on the camera page to check it yourself.
+**3. Parity is verified, not assumed.** Export fails loudly if the ONNX output drifts from training-time scikit-learn output; the current gap is **7.2 × 10⁻⁷** with identical predicted labels. A fixture ships with the model so the browser can be checked too — run `await window.__signesParity()` in the console on the camera page.
 
 </details>
 
@@ -78,29 +78,44 @@ Everything above runs **in the browser tab**. The Python side exists only to tra
 
 Recognising **one** person's letters is easy — you hit 99% on your own author quickly. The research problem is **cross-signer generalisation**: a model overfitted to one hand collapses on another.
 
-To tackle it honestly, **an entire signer was held out of training** and kept as the final test. Seven protocols were compared: leave-one-session-out cross-validation, multi-seed ensembles, TTA, geometric features, frame budgets, filtered synthetic data, temperature calibration.
+To tackle it honestly, a **second signer was held out of training entirely** and kept as the test. Seven protocols were compared: leave-one-session-out cross-validation, multi-seed ensembles, TTA, geometric features, frame budgets, filtered synthetic data, temperature calibration.
 
 The headline finding is **counter-intuitive**:
 
 > [!IMPORTANT]
 > Hand-crafted geometric features (inter-finger distances, angles, curvatures) **improve** the single-signer metric but **degrade** transfer to a different person — they memorise the author's hand morphology.
 >
-> It is the **63 raw normalised coordinates** that generalise best. Optimising the conventional metric (LOSO) would have selected the *wrong* model — which is precisely why the held-out-person test was indispensable.
+> It is the **63 raw normalised coordinates** that generalise best. Optimising the conventional metric (LOSO) would have selected the *wrong* model — which is precisely why the cross-signer test was indispensable.
+
+Both signers now contribute to training, so generalisation is **estimated by leave-one-subject-out cross-validation** rather than measured on the shipped model — the standard practice: cross-validate to estimate, then retrain on everything to deploy.
 
 <div align="center">
 
-| Accuracy on an **unseen person** | Python ↔ browser parity | Model size | Throughput |
+| Cross-signer estimate | sklearn ↔ ONNX parity | Model size | Throughput |
 |:--:|:--:|:--:|:--:|
-| **95.7%** <br><sub>22 / 23 letters</sub> | **2.4 × 10⁻⁷** <br><sub>verified by fixture</sub> | **147 KB** <br><sub>ONNX, no quantisation</sub> | **~30 fps** <br><sub>commodity laptop</sub> |
+| **90.2%** <br><sub>leave-one-subject-out</sub> | **7.2 × 10⁻⁷** <br><sub>verified at export</sub> | **147 KB** <br><sub>ONNX, no quantisation</sub> | **~30 fps** <br><sub>commodity laptop</sub> |
 
 </div>
 
 <details>
-<summary><b>The evidence: LOSO and cross-signer accuracy pull in opposite directions</b></summary>
+<summary><b>The evidence — cross-signer folds, and why LOSO misleads</b></summary>
 
 <br>
 
-Four feature sets, each evaluated three ways — same-signer cross-validation (LOSO), the held-out person, and a secondary reference set:
+**Leave-one-subject-out folds.** Each signer is removed from training in turn:
+
+| Fold | Trained on | Examples | Top-1 |
+|---|---|--:|--:|
+| Signer B held out | 2 sessions (signer A) | 27,864 | **95.7%** |
+| Signer A held out | 1 session (signer B) | 11,988 | 84.8% |
+
+The folds are **asymmetric**: signer A contributes two sessions, signer B only one. The weaker fold is the data-starved one, not evidence that one direction is intrinsically harder. **90.2%** is the conservative mean, and it is the number reported above. The deployed model trains on all 39,852 examples from both signers.
+
+`R` ↔ `U` is now the only confusion appearing in **both** directions — a landmark limitation (crossed fingers, wrist rotation), not a feature-design problem. It is the target of a future RGB branch.
+
+<br>
+
+**Why the conventional metric would have picked the wrong model.** Four feature sets, evaluated back when signer B was still fully held out:
 
 | Feature set | Dim | **Unseen person** | LOSO (same person) | Verdict |
 |---|--:|--:|--:|---|
@@ -111,14 +126,12 @@ Four feature sets, each evaluated three ways — same-signer cross-validation (L
 
 `base` has the **worst** LOSO score and the **best** cross-signer score. Selecting on LOSO would have shipped `geo_v1`. Every geometric variant costs at least 4 points on a new person.
 
-`U → R` is the only error common to all four sets — a landmark limitation (thumb occlusion and rotation), not a feature-design problem. It is the target of a future RGB branch.
-
-Full protocol and charts: [`reports/static_features_v13/`](reports/static_features_v13/) · complete V1 → V13 log: [EXPERIMENTS.md](EXPERIMENTS.md)
+Full protocols and charts: [`reports/static_signers_v14/`](reports/static_signers_v14/) and [`reports/static_features_v13/`](reports/static_features_v13/) · complete V1 → V14 log: [EXPERIMENTS.md](EXPERIMENTS.md)
 
 </details>
 
 > [!WARNING]
-> **Methodological honesty.** The test signer is *semi-independent* — they may have learned by copying the training style. With n = 23 letters per person, **one error = 4.3 points**. This is a prototype validated on two signers, not a multi-population guarantee. The three dynamic letters `J`, `P`, `Z` await a temporal model and are shown as "coming soon" in the UI.
+> **Methodological honesty.** With only two signers, 90.2% is a two-fold estimate, not a guarantee — and the second signer is *semi-independent*, since they may have learned by copying the first one's style. With n = 23 letters per person, **one error = 4.3 points**. Since both signers now train the model, **no untouched held-out person remains**: a genuinely independent number would require recruiting a third. The dynamic letters `J`, `P`, `Z` await a temporal model and are shown as "coming soon" in the UI.
 
 ## 🛠️ Stack
 
@@ -201,6 +214,7 @@ uv run --group ml --cache-dir .uv-cache python -m ml.train_static_synthetic_v10 
 uv run --group ml --cache-dir .uv-cache python -m ml.train_static_reject_v11     # calibration & rejection
 uv run --group ml --cache-dir .uv-cache python -m ml.evaluate_signer_independent_v12  # held-out person
 uv run --group ml --cache-dir .uv-cache python -m ml.train_static_features_v13   # feature verdict (3-way)
+uv run --group ml --cache-dir .uv-cache python -m ml.train_static_signers_v14    # cross-signer CV + final model
 uv run --group ml --cache-dir .uv-cache python -m ml.export_web_model            # ONNX export + parity
 ```
 
@@ -214,7 +228,8 @@ Each writes a `REPORT.md`, a `metrics.json` and charts into `reports/`.
 <br>
 
 - **Training videos and features are not version-controlled** (see `.gitignore`). Only the code, reports, deployed model and the dataset *governance* file (`Data/manifests/dataset_registry.json`) are tracked.
-- **Signer B** — the held-out test session — is **never** used for training (`training_allowed: false`) and their captures stay local. This is enforced by an automated test, not just by convention.
+- **Signer B** contributes to training since V14, with recorded consent (see `consent` in the dataset registry). That consent covers the model weights, **not** the raw captures: those stay local and unpublished, as they always have.
+- Consequently the project has **no untouched held-out signer left**. Generalisation is now estimated by cross-validation, and any future model selection inherits that weaker signal. This is a deliberate, one-way trade recorded in [`reports/static_signers_v14/`](reports/static_signers_v14/).
 - The external validation set has an unknown licence: it stays local and serves as a development diagnostic, never as a publishable final test.
 - ASL datasets are not used as LSF ground truth. They are a different language.
 - The recognition model is an educational aid. It is not a substitute for a qualified interpreter.
