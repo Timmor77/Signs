@@ -42,6 +42,18 @@ async function createEngine() {
     minHandPresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,
   });
+  // Second detecteur, plus permissif, en mode IMAGE : quand le suivi temporel
+  // lache la main (pose fermee, paume masquee, main immobile), une detection
+  // isolee a 0,25 la rattrape. C'est la strategie exacte de l'extraction des
+  // donnees d'entrainement (ml/extract_landmarks.py) ; sans elle, l'inference
+  // etait plus stricte que l'entrainement.
+  const fallbackLandmarker = await HandLandmarker.createFromOptions(vision, {
+    baseOptions: { modelAssetPath: LANDMARKER_URL },
+    runningMode: "IMAGE",
+    numHands: 1,
+    minHandDetectionConfidence: 0.25,
+    minHandPresenceConfidence: 0.25,
+  });
   const inputName = session.inputNames[0];
   const infer = async (features) => {
     const feeds = { [inputName]: new ort.Tensor("float32", features, [1, 84]) };
@@ -50,7 +62,12 @@ async function createEngine() {
     const probabilities = outputs[session.outputNames[1]].data;
     return Float64Array.from(probabilities);
   };
-  return { landmarker, infer, manifest, ort, session };
+  return { landmarker, fallbackLandmarker, infer, manifest, ort, session };
+}
+
+function closeEngine(engine) {
+  engine?.landmarker.close();
+  engine?.fallbackLandmarker.close();
 }
 
 function drawOverlay(canvas, video, landmarks) {
@@ -92,7 +109,7 @@ export function useStaticRecognition() {
     createEngine()
       .then((engine) => {
         if (cancelled) {
-          engine.landmarker.close();
+          closeEngine(engine);
           return;
         }
         engineRef.current = engine;
@@ -117,7 +134,7 @@ export function useStaticRecognition() {
     return () => {
       cancelled = true;
       loopRef.current.running = false;
-      engineRef.current?.landmarker.close();
+      closeEngine(engineRef.current);
       engineRef.current = null;
     };
   }, []);
@@ -138,6 +155,7 @@ export function useStaticRecognition() {
     let framesSinceStamp = 0;
     let fps = 0;
     let busy = false;
+    let missed = 0;
 
     const step = () => {
       if (!loopRef.current.running) return;
@@ -145,7 +163,17 @@ export function useStaticRecognition() {
       if (busy || video.readyState < 2 || video.currentTime === lastVideoTime) return;
       lastVideoTime = video.currentTime;
       const detection = engine.landmarker.detectForVideo(video, performance.now());
-      const landmarks = firstHandLandmarks(detection);
+      let landmarks = firstHandLandmarks(detection);
+      if (landmarks) {
+        missed = 0;
+      } else {
+        // Rattrapage une frame sur trois seulement : cadre vide, il tournerait
+        // sinon en permanence pour rien et diviserait la cadence par deux.
+        missed += 1;
+        if (missed % 3 === 0) {
+          landmarks = firstHandLandmarks(engine.fallbackLandmarker.detect(video));
+        }
+      }
       drawOverlay(canvas, video, landmarks);
       framesSinceStamp += 1;
       const now = performance.now();
