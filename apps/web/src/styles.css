@@ -386,3 +386,96 @@ html { scrollbar-color: #d6d3ca transparent; }
   .letter-plate { width: 116px; height: 116px; font-size: 68px; border-radius: 22px; }
   .letter-soon, .step-cta { justify-content: center; }
 }
+
+/* ===== Couche design V3 — profondeur, matiere, confort tactile =====
+   Le site reposait sur des aplats blancs cernes d'un filet gris : lisible mais
+   sans relief. On introduit une echelle d'elevation, des surfaces legerement
+   degradees plutot qu'un blanc pur, et un liseré clair en haut des cartes qui
+   simule la lumiere rasante. Rien ne change de structure : uniquement la
+   matiere. */
+:root {
+  --elev-1: 0 1px 2px rgba(23,25,24,.05), 0 3px 8px -3px rgba(23,25,24,.07);
+  --elev-2: 0 2px 4px rgba(23,25,24,.04), 0 14px 30px -14px rgba(23,25,24,.17);
+  --elev-3: 0 4px 10px rgba(23,25,24,.05), 0 30px 62px -26px rgba(23,25,24,.26);
+  --card: linear-gradient(177deg, #fff 0%, #fdfcfa 62%, #faf8f4 100%);
+  --lip: inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+/* --- Cartes : surface degradee, elevation, liseré haut --- */
+.target-block, .detect-block, .about-credits, .player-body {
+  background: var(--card);
+  border-color: rgba(23,25,24,.07);
+  box-shadow: var(--elev-2), var(--lip);
+  transition: box-shadow .35s cubic-bezier(.2,.8,.2,1), transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.target-block:hover, .detect-block:hover { box-shadow: var(--elev-3), var(--lip); transform: translateY(-2px); }
+
+/* Filet d'accent en tete de panneau : donne un point de couleur a des blocs
+   qui n'en avaient aucun. */
+.target-block, .detect-block { position: relative; overflow: hidden; }
+.target-block::before, .detect-block::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, var(--blue), rgba(21,89,232,.15) 45%, transparent 78%);
+}
+.detect-block::before { background: linear-gradient(90deg, var(--coral), rgba(216,94,60,.14) 45%, transparent 78%); }
+
+/* --- Dictionnaire : les vignettes deviennent de vraies cartes --- */
+.alphabet-grid button { background: var(--card); box-shadow: var(--elev-1), var(--lip); }
+.alphabet-grid button:hover:not(:disabled) { background: var(--card); color: inherit; box-shadow: var(--elev-3), var(--lip); transform: translateY(-5px); }
+.alphabet-grid button:hover:not(:disabled) .tile-letter { color: var(--blue); }
+.alphabet-grid button:hover:not(:disabled) .tile-media { background: linear-gradient(160deg, #eef3ff, #e6ecfb); }
+.alphabet-grid button:not(:disabled)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px var(--blue); opacity: 0; transition: opacity .3s;
+}
+.alphabet-grid button:not(:disabled):hover::after { opacity: 1; }
+.alphabet-grid button { position: relative; }
+
+/* --- Appel a l'action principal : degrade + halo colore --- */
+.primary { background: linear-gradient(135deg, #2a6bf5, var(--blue-deep)); box-shadow: 0 12px 30px -12px rgba(21,89,232,.65); }
+.primary:hover { box-shadow: 0 18px 40px -14px rgba(21,89,232,.75); }
+.auth-link { box-shadow: var(--elev-1); }
+
+/* --- Listes : relief au survol plutot qu'un simple filet --- */
+.lesson-list button:not(:disabled):hover { background: linear-gradient(90deg, rgba(241,245,255,0), #f1f5ff 22%, rgba(241,245,255,0)); }
+.quick-actions button:hover { background: linear-gradient(90deg, rgba(241,245,255,.9), transparent 70%); }
+
+/* --- Pastilles de lettres : etat actif plus affirme --- */
+.letter-chips button { background: var(--card); box-shadow: var(--elev-1); }
+.letter-chips button.active { background: linear-gradient(140deg, #2a6bf5, var(--blue-deep)); box-shadow: 0 8px 18px -8px rgba(21,89,232,.7); }
+.letter-chips button.soon { box-shadow: none; }
+
+/* --- Champ de recherche : un vrai champ, pas un trait --- */
+.search { border: 1px solid var(--line); border-radius: 13px; padding: 13px 17px; background: var(--card); box-shadow: var(--elev-1), var(--lip); transition: box-shadow .3s, border-color .3s; }
+.search:focus-within { border-color: #b9c8ec; box-shadow: var(--elev-2), 0 0 0 4px rgba(21,89,232,.1); }
+
+/* --- Barre laterale et barre haute : detacher du fond --- */
+.sidebar { box-shadow: 1px 0 0 rgba(23,25,24,.04), 8px 0 34px -22px rgba(23,25,24,.3); }
+.topbar { backdrop-filter: blur(12px); background: rgba(251,250,247,.72); position: sticky; top: 0; z-index: 15; }
+
+/* ===== Confort tactile et lisibilite sur telephone =====
+   Mesure a 375 px : les pastilles de lettres tombaient a 36 px et les boutons
+   d'action a 34 px, sous le minimum recommande de 44 px. */
+@media (max-width: 760px) {
+  .content-page { padding: 46px 5.5vw 64px; }
+  .letter-chips { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 8px; }
+  .letter-chips button { min-height: 46px; font-size: 15px; }
+  .target-actions button { min-height: 46px; padding: 0 16px; }
+  .target-actions { gap: 10px; }
+  .progress span { font-size: 11px; }
+  .camera-meta { font-size: 12.5px; }
+  .lesson-list button { grid-template-columns: 40px 1fr; gap: 14px; padding: 18px 4px; }
+  .lesson-state { grid-column: 2; font-size: 12.5px; }
+  .search { padding: 12px 14px; }
+  .search input { font-size: 16px; } /* 16 px : evite le zoom automatique d'iOS */
+}
+
+/* Barres du top 3 : un degrade au lieu d'un aplat gris, et la lettre visee
+   ressort nettement des deux autres. */
+.detect-top3 li i { background: #eeece7; box-shadow: inset 0 1px 2px rgba(23,25,24,.06); }
+.detect-top3 li b { background: linear-gradient(90deg, #b8c9ef, #93aee6); }
+.detect-top3 li.is-target b { background: linear-gradient(90deg, #4c81f2, var(--blue)); box-shadow: 0 1px 6px -1px rgba(21,89,232,.55); }
+
+/* Intitules de panneau : petite marque coloree pour ancrer le regard. */
+.panel-label { display: flex; align-items: center; gap: 8px; }
+.panel-label::before { content: ""; width: 14px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--coral)); flex: none; }
