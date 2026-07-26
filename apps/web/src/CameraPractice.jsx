@@ -1,10 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowsClockwise, Camera, Check, HandPalm, ShieldCheck, Sparkle } from "@phosphor-icons/react";
+import { ArrowRight, ArrowsClockwise, Brain, Camera, Check, Eye, HandPalm, Images, ShieldCheck, Sparkle } from "@phosphor-icons/react";
 import { ALPHABET, DYNAMIC_LETTERS } from "./recognition/staticAlphabet";
-import { LETTERS } from "./content/curriculum";
+import { ALPHABET_IMAGE_CREDIT, LETTERS, letterImagePath } from "./content/curriculum";
 import { useStaticRecognition } from "./recognition/useStaticRecognition";
 
 const SUCCESS_FRAMES = 12;
+const MODE_KEY = "signs.practice.mode";
+
+// Deux façons de pratiquer la même lettre :
+// - « guide » montre le modèle photo à côté de la caméra, on reproduit ;
+// - « memoire » ne donne que la lettre et la description du geste, on restitue.
+// La difference tient a la photo, pas au moteur : la reconnaissance est
+// identique dans les deux cas.
+const MODES = {
+  guide: { label: "Guidé", icon: Images, panel: "Modèle à reproduire", hint: "Le modèle reste affiché : reproduisez-le." },
+  memoire: { label: "De mémoire", icon: Brain, panel: "À former de mémoire", hint: "Pas de modèle : à vous de retrouver la configuration." },
+};
+
+function readMode() {
+  try {
+    const stored = localStorage.getItem(MODE_KEY);
+    return stored === "memoire" || stored === "guide" ? stored : "guide";
+  } catch {
+    return "guide";
+  }
+}
 
 function nextStaticLetter(letter, direction = 1) {
   let index = ALPHABET.indexOf(letter);
@@ -20,6 +40,8 @@ export function CameraPractice({ initialLetter }) {
     initialLetter && !DYNAMIC_LETTERS.includes(initialLetter) ? initialLetter : "A"
   );
   const [validated, setValidated] = useState(false);
+  const [mode, setMode] = useState(readMode);
+  const [revealed, setRevealed] = useState(false);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
@@ -66,6 +88,15 @@ export function CameraPractice({ initialLetter }) {
     if (DYNAMIC_LETTERS.includes(letter)) return;
     setTarget(letter);
     setValidated(false);
+    // Changer de lettre remasque le modèle : sinon l'aide demandée une fois
+    // resterait ouverte pour tout le reste de la série.
+    setRevealed(false);
+  };
+
+  const changeMode = (next) => {
+    setMode(next);
+    setRevealed(false);
+    try { localStorage.setItem(MODE_KEY, next); } catch { /* stockage indisponible */ }
   };
 
   // Un seul message à la fois, lu sans quitter la caméra des yeux.
@@ -86,7 +117,7 @@ export function CameraPractice({ initialLetter }) {
       <h1>À vous de <em>signer.</em></h1>
       <p className="lead">
         La reconnaissance tourne entièrement dans votre navigateur : aucune image ne quitte cet
-        appareil. Choisissez une lettre, reproduisez-la, tenez-la un instant.
+        appareil. {MODES[mode].hint}
       </p>
 
       <div className="camera-layout">
@@ -146,10 +177,35 @@ export function CameraPractice({ initialLetter }) {
         </div>
 
         <aside className="practice-panel">
+          <div className="mode-switch" role="tablist" aria-label="Façon de pratiquer">
+            {Object.entries(MODES).map(([key, { label, icon: Icon }]) => (
+              <button key={key} role="tab" aria-selected={mode === key}
+                className={mode === key ? "active" : ""} onClick={() => changeMode(key)}>
+                <Icon size={16} weight={mode === key ? "fill" : "regular"} /> {label}
+              </button>
+            ))}
+          </div>
+
           <div className="target-block">
-            <p className="panel-label">Lettre à former</p>
+            <p className="panel-label">{MODES[mode].panel}</p>
+
+            {mode === "guide" || revealed ? (
+              <figure className="ref-card">
+                <img src={letterImagePath(target)} alt={`Configuration de la main pour la lettre ${target} en LSF`} />
+                <span className="ref-badge">{target}</span>
+                <figcaption>{ALPHABET_IMAGE_CREDIT}</figcaption>
+              </figure>
+            ) : (
+              <div className="recall-card">
+                <span className="recall-letter">{target}</span>
+                <button className="ghost reveal-btn" onClick={() => setRevealed(true)}>
+                  <Eye size={15} /> Montrer le modèle
+                </button>
+              </div>
+            )}
+
             <div className="target-copy">
-              <strong>{target} — {LETTERS[target].tip}</strong>
+              <strong>{mode === "guide" ? LETTERS[target].tip : LETTERS[target].detail}</strong>
               <div className="target-actions">
                 <button onClick={() => pickTarget(nextStaticLetter(target, -1))} aria-label="Lettre précédente">←</button>
                 <button className={validated ? "pulse" : ""} onClick={() => pickTarget(nextStaticLetter(target, 1))}>

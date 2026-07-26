@@ -483,3 +483,30 @@ html { scrollbar-color: #d6d3ca transparent; }
 /* Intitules de panneau : petite marque coloree pour ancrer le regard. */
 .panel-label { display: flex; align-items: center; gap: 8px; }
 .panel-label::before { content: ""; width: 14px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--coral)); flex: none; }
+
+/* ===== Deux façons de pratiquer =====
+   « Guidé » affiche le modèle photo a cote de la camera, « De mémoire » ne
+   donne que la lettre et la description du geste. Meme moteur de
+   reconnaissance : seule l'aide visuelle change. */
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #eeece7; border-radius: 13px; box-shadow: inset 0 1px 3px rgba(23,25,24,.07); }
+.mode-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .25s, color .25s, box-shadow .25s; }
+.mode-switch button:hover:not(.active) { color: var(--ink); }
+.mode-switch button.active { background: var(--card); color: var(--blue); box-shadow: var(--elev-1), var(--lip); }
+
+/* Modèle à reproduire */
+.ref-card { margin: 0 0 16px; position: relative; }
+.ref-card img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; padding: 10px; background: linear-gradient(160deg, #f4f6fb, #eceff7); border-radius: 14px; mix-blend-mode: multiply; }
+.ref-badge { position: absolute; left: 10px; top: 10px; min-width: 30px; height: 30px; display: grid; place-items: center; padding: 0 8px; border-radius: 9px; background: rgba(21,89,232,.93); color: #fff; font-size: 15px; font-weight: 700; }
+.ref-card figcaption { display: block; margin-top: 8px; font-size: 10.5px; line-height: 1.4; color: #9a9c98; }
+
+/* Restitution sans modèle */
+.recall-card { display: grid; justify-items: center; gap: 14px; margin-bottom: 16px; padding: 22px 16px; background: linear-gradient(160deg, #f4f6fb, #eceff7); border-radius: 14px; }
+.recall-letter { font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -.04em; color: var(--blue); }
+.reveal-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: color .2s, border-color .2s; }
+.reveal-btn:hover { color: var(--blue); border-color: #b9c8ec; }
+
+@media (max-width: 760px) {
+  .mode-switch button { min-height: 46px; font-size: 14px; }
+  .recall-letter { font-size: 64px; }
+  .reveal-btn { min-height: 44px; }
+}
