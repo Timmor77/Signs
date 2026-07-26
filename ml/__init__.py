@@ -1,2 +1,2 @@
-"""Pipeline d'apprentissage et d'evaluation de Signes."""
+"""Pipeline d'apprentissage et d'evaluation de Signs."""
 

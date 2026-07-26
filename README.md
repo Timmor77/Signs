@@ -23,6 +23,10 @@
 
 [Français](README.fr.md) · **English**
 
+<br>
+
+<img alt="Signs home screen — lesson 4 of 12, Alphabet LSF" src="docs/screenshot-home.webp" width="900">
+
 </div>
 
 ---
@@ -38,10 +42,11 @@ This is not a commercial product, nor a claim to "translate sign language". It i
 |  | Feature | Detail |
 |:--:|---|---|
 | 🎥 | **Live recognition** | MediaPipe locates 21 hand landmarks, a 147 KB ONNX MLP classifies the letter at ~30 fps, a rolling average stabilises it. A letter validates once you hold it. |
+| 🎯 | **Two ways to practise** | *Guided* shows the reference handshape beside the camera, to copy. *From memory* gives only the letter and a description of the gesture — the model stays the same, only the visual help changes. |
 | 📚 | **A real curriculum** | 12 progressive lessons — teaching content, letter cards, graded quizzes. Not empty shells: quiz answers feed genuine mastery tracking. |
 | 🔤 | **Visual dictionary** | All 26 handshapes, illustrated and searchable, each linking straight into camera practice. |
 | 🔒 | **Private by design** | The camera transmits nothing. The model is served statically and runs client-side. |
-| 👤 | **Accounts & progress** | Django REST API: sign-up, sessions, mastery, spaced reviews, practice streak. |
+| 👤 | **Accounts, optional** | The whole course runs without one — progress is kept on the device and pushed to the account on sign-up, never silently lost. Signing up adds a Django REST API: sessions, mastery, spaced reviews, practice streak. |
 
 ## 🧠 How it works
 

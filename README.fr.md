@@ -1,6 +1,6 @@
 <div align="center">
 
-# ✋ Signes
+# ✋ Signs
 
 ### Apprendre l'alphabet de la Langue des Signes Française — avec un modèle qui vous corrige en direct, entièrement dans le navigateur.
 
@@ -23,11 +23,15 @@
 
 **Français** · [English](README.md)
 
+<br>
+
+<img alt="Écran d'accueil de Signs — leçon 4 sur 12, Alphabet LSF" src="docs/screenshot-home.webp" width="900">
+
 </div>
 
 ---
 
-Signes est une plateforme à code ouvert pour apprendre la dactylologie — l'alphabet manuel — de la **LSF** (Langue des Signes Française). Sa particularité tient en une phrase :
+Signs est une plateforme à code ouvert pour apprendre la dactylologie — l'alphabet manuel — de la **LSF** (Langue des Signes Française). Sa particularité tient en une phrase :
 
 > **Vous formez une lettre devant votre webcam, et un réseau de neurones vous dit en temps réel si c'est la bonne — sans qu'aucune image ne quitte votre ordinateur.**
 
@@ -38,10 +42,11 @@ Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'e
 |  | Fonction | Détail |
 |:--:|---|---|
 | 🎥 | **Reconnaissance en direct** | MediaPipe repère 21 points de la main, un MLP ONNX de 147 Ko classe la lettre à ~30 images/s, une moyenne glissante la stabilise. La lettre se valide quand vous la tenez. |
+| 🎯 | **Deux façons de pratiquer** | *Guidé* affiche le modèle de la lettre à côté de la caméra, pour reproduire. *De mémoire* ne donne que la lettre et la description du geste — même moteur, seule l'aide visuelle change. |
 | 📚 | **Un vrai parcours** | 12 leçons progressives — contenu pédagogique, fiches lettres, quiz notés. Pas des coquilles vides : les quiz alimentent une vraie progression. |
 | 🔤 | **Dictionnaire visuel** | Les 26 configurations de main, illustrées et recherchables, chacune menant directement à la pratique caméra. |
 | 🔒 | **Vie privée par conception** | La caméra ne transmet rien. Le modèle est servi en statique et tourne côté client. |
-| 👤 | **Comptes & progression** | API Django REST : inscription, sessions, maîtrise, révisions espacées, régularité. |
+| 👤 | **Compte facultatif** | Tout le parcours fonctionne sans : la progression reste sur l'appareil et remonte au compte à l'inscription, jamais perdue en silence. Le compte ajoute l'API Django REST — sessions, maîtrise, révisions espacées, régularité. |
 
 ## 🧠 Comment ça marche
 
