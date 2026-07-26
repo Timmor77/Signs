@@ -554,11 +554,11 @@ html { scrollbar-color: #d6d3ca transparent; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(-10px); } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(-10px); } }
 
-/* Meme cause entre deux pages : l'accueil tient dans l'ecran, le dictionnaire
-   defile, et la largeur utile passait de 1600 a 1585 px d'une page a l'autre.
-   `scrollbar-gutter: stable` ne suffit pas ici : la racine est en
-   `overflow: visible`, donc pas un conteneur de defilement, et la propriete ne
-   s'y applique pas — verifie, y compris en `overflow-y: auto`. Reserver la
-   barre en permanence est ce qui tient. Sans effet sur mobile, ou les barres
-   sont en surimpression. */
-html { overflow-y: scroll; }
+/* Note : la largeur utile varie encore de 15 px entre une page qui defile et
+   une page qui tient dans l'ecran. Reserver la barre en permanence
+   (`overflow-y: scroll`) reglait ce decalage mais laissait un rail gris vide
+   et ses fleches sur l'accueil — nettement plus visible que le defaut qu'il
+   corrigeait. Ecarte volontairement.
+   Les fleches de la barre sont en revanche masquees : elles datent, et rien
+   dans l'interface ne s'en sert. */
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
