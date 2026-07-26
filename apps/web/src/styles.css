@@ -402,7 +402,11 @@ html { scrollbar-color: #d6d3ca transparent; }
 }
 
 /* --- Cartes : surface degradee, elevation, liseré haut --- */
-.target-block, .detect-block, .about-credits, .player-body {
+/* Uniquement les blocs qui sont deja des cartes bordees. `.about-credits` et
+   `.player-body` sont des zones de contenu sans bordure ni rayon : leur donner
+   un fond et une ombre dessinait un rectangle blanc flottant derriere le texte,
+   et le pied de page debordait de la zone teintee. */
+.target-block, .detect-block {
   background: var(--card);
   border-color: rgba(23,25,24,.07);
   box-shadow: var(--elev-2), var(--lip);

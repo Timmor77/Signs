@@ -25,6 +25,7 @@ import { api } from "./api";
 import { CameraPractice } from "./CameraPractice";
 import { DYNAMIC_LETTERS } from "./recognition/staticAlphabet";
 import { ALPHABET_IMAGES_READY, ALPHABET_IMAGE_CREDIT, LETTERS, lessonContent, letterImagePath } from "./content/curriculum";
+import { clearLocalProgress, markLocalCompleted, readLocalProgress } from "./progressStore";
 
 const NAV_ITEMS = [
   { id: "accueil", label: "Accueil", icon: House },
@@ -380,16 +381,42 @@ export function App() {
   const [user, setUser] = useState(null);
   const [progress, setProgress] = useState(null);
   const [catalog, setCatalog] = useState([]);
+  const [localDone, setLocalDone] = useState(readLocalProgress);
 
   const refreshProgress = async () => { if (user) setProgress(await api("/progress/")); };
   useEffect(() => { api("/auth/me/").then(setUser).catch(() => setUser(null)); }, []);
   useEffect(() => { api("/courses/").then((data) => setCatalog(data.courses.flatMap((course) => course.lessons))).catch(() => setCatalog([])); }, []);
   useEffect(() => { if (user) api("/progress/").then(setProgress).catch(() => {}); else setProgress(null); }, [user]);
+  // A la connexion, on remonte ce qui a ete termine hors compte plutot que de
+  // le perdre en silence. Une fois transmis, le relais local est vide.
+  useEffect(() => {
+    if (!user) return;
+    const pending = readLocalProgress();
+    if (!pending.length) return;
+    (async () => {
+      for (const lessonId of pending) {
+        try {
+          await api(`/progress/${lessonId}/`, { method: "PATCH", body: { status: "completed", current_step: 3, score: 100, mastery: 0.8 } });
+        } catch { /* lecon inconnue du serveur : on l'ignore sans bloquer les autres */ }
+      }
+      clearLocalProgress();
+      setLocalDone([]);
+      api("/progress/").then(setProgress).catch(() => {});
+    })();
+  }, [user]);
 
+  // Sans compte, la progression vient du stockage local : le parcours doit
+  // s'ouvrir et se retenir sans inscription. Des qu'un compte existe, le
+  // serveur redevient seul juge.
   const lessons = useMemo(() => {
     const byLesson = new Map((progress?.lessons || []).map((entry) => [entry.lesson.id, entry]));
-    return catalog.map((lesson) => ({ ...lesson, progress: byLesson.get(lesson.id) || null }));
-  }, [catalog, progress]);
+    return catalog.map((lesson) => ({
+      ...lesson,
+      progress: user
+        ? byLesson.get(lesson.id) || null
+        : localDone.includes(lesson.id) ? { status: "completed" } : null,
+    }));
+  }, [catalog, progress, user, localDone]);
   const currentIndex = useMemo(() => {
     const idx = lessons.findIndex((lesson) => lessonStatus(lesson) !== "completed");
     return idx === -1 ? Math.max(0, lessons.length - 1) : idx;
@@ -402,7 +429,11 @@ export function App() {
     try { await api("/attempts/", { method: "POST", body: { lesson_id: activeLesson.id, kind: "quiz", correct, duration_seconds: 8 } }); } catch { /* silencieux : le quiz reste jouable hors-ligne */ }
   };
   const completeLesson = async () => {
-    if (!user) { setActiveLesson(null); setAuthOpen(true); return; }
+    if (!user) {
+      if (activeLesson?.id) setLocalDone(markLocalCompleted(activeLesson.id));
+      setActiveLesson(null);
+      return;
+    }
     if (activeLesson?.id) { await api(`/progress/${activeLesson.id}/`, { method: "PATCH", body: { status: "completed", current_step: 3, score: 100, mastery: 0.8 } }); await refreshProgress(); }
     setActiveLesson(null);
   };
