@@ -510,3 +510,8 @@ html { scrollbar-color: #d6d3ca transparent; }
   .recall-letter { font-size: 64px; }
   .reveal-btn { min-height: 44px; }
 }
+
+/* Bouton de fermeture du modèle, en pendant de la pastille de lettre. */
+.ref-hide { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 9px; background: rgba(23,25,24,.62); backdrop-filter: blur(6px); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background .2s; }
+.ref-hide:hover { background: rgba(23,25,24,.8); }
+@media (max-width: 760px) { .ref-hide { min-height: 40px; font-size: 13px; padding: 0 13px; } }

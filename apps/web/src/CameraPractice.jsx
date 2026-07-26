@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowsClockwise, Brain, Camera, Check, Eye, HandPalm, Images, ShieldCheck, Sparkle } from "@phosphor-icons/react";
+import { ArrowRight, ArrowsClockwise, Brain, Camera, Check, Eye, EyeSlash, HandPalm, Images, ShieldCheck, Sparkle } from "@phosphor-icons/react";
 import { ALPHABET, DYNAMIC_LETTERS } from "./recognition/staticAlphabet";
 import { ALPHABET_IMAGE_CREDIT, LETTERS, letterImagePath } from "./content/curriculum";
 import { useStaticRecognition } from "./recognition/useStaticRecognition";
@@ -193,6 +193,13 @@ export function CameraPractice({ initialLetter }) {
               <figure className="ref-card">
                 <img src={letterImagePath(target)} alt={`Configuration de la main pour la lettre ${target} en LSF`} />
                 <span className="ref-badge">{target}</span>
+                {/* En mode mémoire le modèle est une aide ponctuelle : elle doit
+                    se refermer aussi facilement qu'elle s'ouvre. */}
+                {mode === "memoire" && (
+                  <button className="ref-hide" onClick={() => setRevealed(false)}>
+                    <EyeSlash size={14} /> Masquer
+                  </button>
+                )}
                 <figcaption>{ALPHABET_IMAGE_CREDIT}</figcaption>
               </figure>
             ) : (
