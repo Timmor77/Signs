@@ -515,3 +515,13 @@ html { scrollbar-color: #d6d3ca transparent; }
 .ref-hide { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 9px; background: rgba(23,25,24,.62); backdrop-filter: blur(6px); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background .2s; }
 .ref-hide:hover { background: rgba(23,25,24,.8); }
 @media (max-width: 760px) { .ref-hide { min-height: 40px; font-size: 13px; padding: 0 13px; } }
+
+/* ===== Accueil : plus de defilement dans le vide =====
+   La page mesurait 985 px pour une fenetre de 950 : 35 px a faire defiler
+   pour ne rien montrer de plus. La cause n'etait ni une marge ni une
+   min-height, mais l'image du hero : en `height: 100%` dans un parent de
+   hauteur indefinie, le pourcentage ne se resout pas et c'est le ratio
+   intrinseque de l'image (966x1628, portrait) qui imposait la hauteur de la
+   ligne — 527 px de large / 0,593 = 888 px. La sortir du flux rend la hauteur
+   au conteneur, qui suit alors la colonne de texte. */
+.hero-visual img { position: absolute; inset: 0; }
