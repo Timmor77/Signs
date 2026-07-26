@@ -525,3 +525,17 @@ html { scrollbar-color: #d6d3ca transparent; }
    ligne — 527 px de large / 0,593 = 888 px. La sortir du flux rend la hauteur
    au conteneur, qui suit alors la colonne de texte. */
 .hero-visual img { position: absolute; inset: 0; }
+
+/* Le plan bleu du hero recouvrait 31 % de la hauteur de l'image en aplat
+   opaque, et coupait la seconde main. Il devient un voile : plus bas, plus
+   fin, et fondu vers le haut pour que la photo traverse au lieu d'etre
+   masquee. La rotation est adoucie, le filet blanc conserve mais discret. */
+.blue-plane {
+  bottom: -5%; left: -12%; width: 124%; height: 17%;
+  background: linear-gradient(to top, rgba(37,92,209,.94) 6%, rgba(37,92,209,.58) 46%, rgba(37,92,209,0) 100%);
+  transform: rotate(7deg);
+  border-radius: 38% 0 0 0;
+  opacity: 1;
+}
+.blue-plane::after { inset: 38% -8% auto -8%; border-top: 1px solid rgba(255,255,255,.5); transform: rotate(-4deg); }
+.coral-dot { bottom: 5%; width: 14px; height: 14px; }
