@@ -539,3 +539,26 @@ html { scrollbar-color: #d6d3ca transparent; }
 }
 .blue-plane::after { inset: 38% -8% auto -8%; border-top: 1px solid rgba(255,255,255,.5); transform: rotate(-4deg); }
 .coral-dot { bottom: 5%; width: 14px; height: 14px; }
+
+/* Le filet blanc en travers du plan bleu traversait tout le visuel et coupait
+   l'avant-bras : il se lisait comme une rayure, pas comme un trait de style. */
+.blue-plane::after { display: none; }
+
+/* Sursaut a l'apparition : l'animation d'entree translate le contenu de 10 px
+   vers le bas, ce qui rend brievement la page defilable. La barre de
+   defilement apparait, retire 15 px de largeur, puis disparait — la page se
+   decale et revient. Mesure : .dashboard passait de 1405 a 1420 px.
+   Reserver la goulotte supprime la variation de largeur, et translater vers
+   le haut supprime le debordement lui-meme (le depassement au-dessus de
+   l'origine n'est pas defilable). */
+@keyframes pageIn { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(-10px); } }
+
+/* Meme cause entre deux pages : l'accueil tient dans l'ecran, le dictionnaire
+   defile, et la largeur utile passait de 1600 a 1585 px d'une page a l'autre.
+   `scrollbar-gutter: stable` ne suffit pas ici : la racine est en
+   `overflow: visible`, donc pas un conteneur de defilement, et la propriete ne
+   s'y applique pas — verifie, y compris en `overflow-y: auto`. Reserver la
+   barre en permanence est ce qui tient. Sans effet sur mobile, ou les barres
+   sont en surimpression. */
+html { overflow-y: scroll; }
