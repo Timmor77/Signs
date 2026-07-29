@@ -184,9 +184,11 @@ Open **http://localhost:4173**. Without `POSTGRES_HOST`, Django falls back to SQ
 **Run the test suite and a production build:**
 
 ```bash
-uv run pytest -q
+uv run --group ml pytest -q
 cd apps/web && npm run build
 ```
+
+The test suite covers the training pipeline, so it needs the `ml` group — `uv sync` alone installs only what the app needs to run.
 
 **PostgreSQL instead of SQLite:**
 

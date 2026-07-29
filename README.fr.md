@@ -184,9 +184,11 @@ Ouvrez **http://localhost:4173**. Sans `POSTGRES_HOST`, Django bascule automatiq
 **Lancer la suite de tests et un build de production :**
 
 ```bash
-uv run pytest -q
+uv run --group ml pytest -q
 cd apps/web && npm run build
 ```
+
+La suite de tests couvre le pipeline d'entraînement : elle a besoin du groupe `ml`, que `uv sync` seul n'installe pas puisqu'il se limite au nécessaire pour faire tourner l'application.
 
 **PostgreSQL à la place de SQLite :**
 
