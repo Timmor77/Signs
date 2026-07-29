@@ -15,11 +15,15 @@
 <p>
 <img alt="Modèle 147 Ko" src="https://img.shields.io/badge/mod%C3%A8le-147%20Ko-1559e8?style=flat-square">
 <img alt="Inter-signataires 90,2%" src="https://img.shields.io/badge/inter--signataires-90,2%25-16a34a?style=flat-square">
-<img alt="48 tests" src="https://img.shields.io/badge/tests-48%20au%20vert-16a34a?style=flat-square">
+<img alt="50 tests" src="https://img.shields.io/badge/tests-50%20au%20vert-16a34a?style=flat-square">
 <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-d85e3c?style=flat-square">
 </p>
 
 **100 % local · aucune image ne quitte l'appareil · ~30 i/s**
+
+### [▶ Essayer la démo en ligne](https://timmor77.github.io/Signs/)
+
+<sub>Fonctionne sans backend : la reconnaissance est côté client, la démo est donc la vraie application. Nécessite une webcam ; la progression reste dans votre navigateur.</sub>
 
 **Français** · [English](README.md)
 

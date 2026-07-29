@@ -25,6 +25,7 @@ import { api } from "./api";
 import { CameraPractice } from "./CameraPractice";
 import { DYNAMIC_LETTERS } from "./recognition/staticAlphabet";
 import { ALPHABET_IMAGES_READY, ALPHABET_IMAGE_CREDIT, LETTERS, lessonContent, letterImagePath } from "./content/curriculum";
+import { FALLBACK_LESSONS } from "./content/catalog";
 import { clearLocalProgress, markLocalCompleted, readLocalProgress } from "./progressStore";
 
 const NAV_ITEMS = [
@@ -75,7 +76,10 @@ function Dashboard({ onNavigate, onOpenLesson, user, summary, onAuth, lessons, c
     <section className="dashboard page-enter">
       <header className="topbar">
         <div><p>{user ? `Bonjour ${name}` : "Mode découverte"}</p><span>{user ? "Ravi de vous revoir." : "Votre progression reste sur cet appareil."}</span></div>
-        {user ? <button className="avatar" onClick={() => onNavigate("profil")} aria-label="Ouvrir le profil">{(name || user.email)[0].toUpperCase()}</button> : <button className="auth-link" onClick={onAuth}>Créer mon compte</button>}
+        {/* Sans backend joignable, `onAuth` est nul : proposer un compte
+            aboutirait a un formulaire qui echoue. On ne l'affiche pas. */}
+        {user ? <button className="avatar" onClick={() => onNavigate("profil")} aria-label="Ouvrir le profil">{(name || user.email)[0].toUpperCase()}</button>
+          : onAuth ? <button className="auth-link" onClick={onAuth}>Créer mon compte</button> : null}
       </header>
 
       {current ? (
@@ -103,7 +107,7 @@ function Dashboard({ onNavigate, onOpenLesson, user, summary, onAuth, lessons, c
             </div>
           </div>
           <div className="hero-visual" aria-label="Deux mains réalisant des signes">
-            <img src="/hero-hands.png" alt="Mains réalisant une forme de l’alphabet LSF" />
+            <img src={`${import.meta.env.BASE_URL}hero-hands.png`} alt="Mains réalisant une forme de l’alphabet LSF" />
             <div className="blue-plane" aria-hidden="true" />
             <div className="coral-dot" aria-hidden="true" />
           </div>
@@ -227,7 +231,11 @@ function About({ onNavigate }) {
   );
 }
 
-function Profile({ user, summary, onAuth, onLogout }) {
+function Profile({ user, summary, onAuth, onLogout, standalone }) {
+  // Version demo : aucun serveur derriere, donc pas de compte a creer. Plutot
+  // que d'ouvrir un formulaire voue a l'echec, on explique ou va la
+  // progression et comment obtenir la version complete.
+  if (!user && standalone) return <section className="content-page page-enter"><p className="eyebrow">Votre espace</p><h1>Démo <em>sans compte.</em></h1><p className="lead">Cette version publique tourne sans serveur : la reconnaissance s’exécute dans votre navigateur, et votre progression est enregistrée <strong>sur cet appareil uniquement</strong>. Elle disparaîtra si vous videz les données du site.</p><p className="lead">Les comptes, la synchronisation entre appareils et l’historique de révision demandent le backend Django du dépôt.</p><a className="ghost about-repo" href="https://github.com/Timmor77/Signs" target="_blank" rel="noreferrer"><GithubLogo size={18} /> Voir le code et l’installer</a></section>;
   if (!user) return <section className="content-page page-enter"><p className="eyebrow">Votre espace</p><h1>Gardez votre <em>progression.</em></h1><p className="lead">Créez gratuitement un compte pour retrouver vos leçons, vos révisions et vos résultats sur tous vos appareils.</p><button className="primary profile-auth" onClick={onAuth}>Créer mon compte <ArrowRight size={19} /></button></section>;
   const seconds = summary?.practice_seconds || 0;
   const duration = `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60).toString().padStart(2, "0")}`;
@@ -385,10 +393,21 @@ export function App() {
   const [progress, setProgress] = useState(null);
   const [catalog, setCatalog] = useState([]);
   const [localDone, setLocalDone] = useState(readLocalProgress);
+  // `standalone` = aucun backend joignable. C'est le cas de la demo statique
+  // publiee sur GitHub Pages, et celui d'un Django arrete en developpement.
+  // Tout ce qui ne dependait pas du serveur doit continuer de fonctionner ;
+  // seules les fonctions de compte disparaissent, au lieu d'echouer.
+  const [standalone, setStandalone] = useState(false);
 
   const refreshProgress = async () => { if (user) setProgress(await api("/progress/")); };
   useEffect(() => { api("/auth/me/").then(setUser).catch(() => setUser(null)); }, []);
-  useEffect(() => { api("/courses/").then((data) => setCatalog(data.courses.flatMap((course) => course.lessons))).catch(() => setCatalog([])); }, []);
+  useEffect(() => {
+    api("/courses/")
+      .then((data) => setCatalog(data.courses.flatMap((course) => course.lessons)))
+      // Sans catalogue de secours, la demo affichait un parcours vide : les
+      // lecons sont embarquees dans le bundle, la progression reste locale.
+      .catch(() => { setCatalog(FALLBACK_LESSONS); setStandalone(true); });
+  }, []);
   useEffect(() => { if (user) api("/progress/").then(setProgress).catch(() => {}); else setProgress(null); }, [user]);
   // A la connexion, on remonte ce qui a ete termine hors compte plutot que de
   // le perdre en silence. Une fois transmis, le relais local est vide.
@@ -443,12 +462,12 @@ export function App() {
   const goToCamera = (letter = null) => { setActiveLesson(null); setPracticeLetter(letter); setActive("camera"); };
 
   const screen = active === "accueil"
-    ? <Dashboard onNavigate={setActive} onOpenLesson={setActiveLesson} user={user} summary={progress?.summary} onAuth={() => setAuthOpen(true)} lessons={lessons} current={current} currentIndex={currentIndex} />
+    ? <Dashboard onNavigate={setActive} onOpenLesson={setActiveLesson} user={user} summary={progress?.summary} onAuth={standalone ? null : () => setAuthOpen(true)} lessons={lessons} current={current} currentIndex={currentIndex} />
     : active === "apprendre" ? <Learn lessons={lessons} currentIndex={currentIndex} onOpenLesson={setActiveLesson} />
     : active === "explorer" ? <Explore onPractice={goToCamera} />
     : active === "camera" ? <CameraPractice initialLetter={practiceLetter} />
     : active === "apropos" ? <About onNavigate={setActive} />
-    : <Profile user={user} summary={progress?.summary} onAuth={() => setAuthOpen(true)} onLogout={logout} />;
+    : <Profile user={user} summary={progress?.summary} onAuth={standalone ? null : () => setAuthOpen(true)} onLogout={logout} standalone={standalone} />;
 
   return (
     <div className={`app-shell ${collapsed ? "nav-collapsed" : ""}`}>

@@ -15,11 +15,15 @@
 <p>
 <img alt="Model size 147 KB" src="https://img.shields.io/badge/model-147%20KB-1559e8?style=flat-square">
 <img alt="Cross-signer 90.2%" src="https://img.shields.io/badge/cross--signer-90.2%25-16a34a?style=flat-square">
-<img alt="Tests 48 passing" src="https://img.shields.io/badge/tests-48%20passing-16a34a?style=flat-square">
+<img alt="Tests 50 passing" src="https://img.shields.io/badge/tests-50%20passing-16a34a?style=flat-square">
 <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-d85e3c?style=flat-square">
 </p>
 
 **100% on-device · no image ever leaves the machine · ~30 fps**
+
+### [▶ Try the live demo](https://timmor77.github.io/Signs/)
+
+<sub>Runs with no backend: recognition is client-side, so the demo is the real thing. Needs a webcam; progress stays in your browser.</sub>
 
 [Français](README.fr.md) · **English**
 

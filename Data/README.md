@@ -53,6 +53,9 @@ uv sync --group ml --cache-dir .uv-cache
 uv run --group ml python -m ml.extract_landmarks
 ```
 
+Hors Windows, `node apps/web/scripts/prepare-assets.mjs` télécharge le même
+modèle et vérifie la même empreinte SHA-256.
+
 Les tenseurs `.npz` privés sont écrits dans `features/session_001`. Les rapports
 de qualité sont conservés dans `manifests`. Chaque frame contient les 21 points
 image, les 21 points 3D, une représentation centrée sur le poignet, la

@@ -45,7 +45,8 @@ export const STATIC_ORDER = Object.keys(LETTERS).filter((l) => !LETTERS[l].dynam
 export const ALPHABET_IMAGES_READY = true;
 export const ALPHABET_IMAGE_CREDIT = "Illustration : Clairette · Wikimedia Commons · CC BY-SA";
 export function letterImagePath(letter) {
-  return `/alphabet/${letter.toLowerCase()}.jpg`;
+  // Relatif a la base du site : « / » en local, « /Signs/ » sur GitHub Pages.
+  return `${import.meta.env.BASE_URL}alphabet/${letter.toLowerCase()}.jpg`;
 }
 
 // Les nombres se signent d'une seule main, paume vers l'interlocuteur. Les

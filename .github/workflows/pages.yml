@@ -1,0 +1,65 @@
+# Démo publique sur GitHub Pages.
+#
+# La démo est purement statique : la reconnaissance tourne dans le navigateur,
+# donc aucun backend n'est nécessaire. Le client bascule tout seul sur son
+# catalogue de secours quand l'API Django est injoignable, et la progression
+# reste dans le navigateur du visiteur.
+
+name: Démo GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois ; inutile de publier une version dépassée si
+# un nouveau commit arrive pendant le build.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Installer les dépendances
+        working-directory: apps/web
+        run: npm ci
+
+      # `prebuild` télécharge le modèle MediaPipe (empreinte SHA-256 vérifiée)
+      # et copie le WASM depuis node_modules : rien de tout cela n'est versionné.
+      - name: Construire le site
+        working-directory: apps/web
+        env:
+          # GitHub Pages sert le projet depuis /Signs/, pas depuis la racine.
+          BASE_PATH: /Signs/
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

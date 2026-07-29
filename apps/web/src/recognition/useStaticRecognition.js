@@ -12,10 +12,14 @@ import {
 // MediaPipe détecte la main (mode VIDEO, suivi temporel), le MLP ONNX (147 Ko)
 // classe la forme, une moyenne glissante stabilise la prédiction.
 
-const MODEL_URL = "/models/static-alphabet.onnx";
-const MANIFEST_URL = "/models/static-alphabet.manifest.json";
-const LANDMARKER_URL = "/models/hand_landmarker.task";
-const MEDIAPIPE_WASM = "/vendor/mediapipe-wasm";
+// BASE_URL vaut « / » en local et « /Signs/ » sur GitHub Pages : les modeles
+// doivent suivre, sinon la demo publiee les cherche a la racine du domaine.
+const BASE = import.meta.env.BASE_URL;
+const MODEL_URL = `${BASE}models/static-alphabet.onnx`;
+const MANIFEST_URL = `${BASE}models/static-alphabet.manifest.json`;
+const PARITY_URL = `${BASE}models/static-alphabet.parity.json`;
+const LANDMARKER_URL = `${BASE}models/hand_landmarker.task`;
+const MEDIAPIPE_WASM = `${BASE}vendor/mediapipe-wasm`;
 // Au-dela, on considere que le cadre est vide plutot qu'une main juste perdue.
 const RECOVERY_FRAMES = 20;
 
@@ -109,7 +113,7 @@ export function useStaticRecognition() {
         engineRef.current = engine;
         // Vérification de parité accessible en console (développement).
         window.__signesParity = async () => {
-          const fixture = await fetch("/models/static-alphabet.parity.json").then((r) => r.json());
+          const fixture = await fetch(PARITY_URL).then((r) => r.json());
           let maxError = 0;
           for (const sample of fixture.samples) {
             const probabilities = await engine.infer(Float32Array.from(sample.features));

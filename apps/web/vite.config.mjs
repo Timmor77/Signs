@@ -2,6 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
+  // GitHub Pages sert le projet depuis /Signs/, pas depuis la racine. Le
+  // workflow de deploiement passe BASE_PATH ; en local on reste a la racine.
+  // Cote code, les assets se resolvent via import.meta.env.BASE_URL, qui suit
+  // cette valeur automatiquement.
+  base: process.env.BASE_PATH || "/",
   optimizeDeps: {
     include: ["react", "react-dom/client"],
     // L'optimiseur de deps ne sait pas relocaliser le .wasm d'onnxruntime :
