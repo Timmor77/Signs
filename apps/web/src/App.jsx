@@ -214,6 +214,9 @@ function About({ onNavigate }) {
           <li><strong>Illustrations de l’alphabet</strong> — Clairette, via Wikimedia Commons, sous licence CC BY-SA.</li>
           <li><strong>Détection de la main</strong> — MediaPipe Hand Landmarker (Google), Apache 2.0.</li>
           <li><strong>Reconnaissance</strong> — réseau entraîné maison, exporté en ONNX et exécuté avec onnxruntime-web.</li>
+          {/* L'AGPL demande que les utilisateurs d'une instance en ligne puissent
+              obtenir le code : le lien « Code source » ci-dessous s'en charge. */}
+          <li><strong>Ce projet</strong> — sous licence AGPL-3.0. Vous pouvez le réutiliser et le modifier, à condition d'en publier le code à votre tour.</li>
         </ul>
         <div className="about-actions">
           <button className="primary about-cta" onClick={() => onNavigate("camera")}><Camera size={19} weight="fill" /> Essayer la caméra <ArrowRight size={18} /></button>

@@ -4,11 +4,13 @@ Ce projet intègre des ressources externes sous licences ouvertes. Cette page
 en tient le registre. Vérifiez toujours la page de description d'origine : elle
 prime sur ce résumé.
 
-> Le projet lui-même est publié sous la **Signs Personal Source-Available
-> License** (voir [LICENSE](LICENSE)), qui réserve l'usage commercial à
-> l'auteur. Les ressources listées ici **ne sont pas** couvertes par cette
-> licence : elles restent régies par leurs propres conditions, souvent plus
-> permissives, y compris pour l'usage commercial.
+> Le projet lui-même est publié sous la **GNU Affero General Public License
+> v3.0** (voir [LICENSE](LICENSE)). Les ressources listées ici **ne sont pas**
+> couvertes par cette licence : ce sont des œuvres distinctes, simplement
+> agrégées au projet, et elles restent régies par leurs propres conditions.
+> Notamment, les illustrations en CC BY-SA ne deviennent pas AGPL du fait
+> d'être distribuées avec ce code, et leur partage à l'identique continue de
+> s'appliquer à elles seules.
 
 ## Illustrations de l'alphabet LSF
 
@@ -41,7 +43,12 @@ si une image sans contrainte d'attribution est préférée.
 
 - Réseau entraîné spécifiquement pour ce projet (scikit-learn → ONNX). Voir
   [README.md](README.md) et [EXPERIMENTS.md](EXPERIMENTS.md).
-  Les données d'entraînement ne sont pas redistribuées.
+  Les poids du modèle sont couverts par l'AGPL comme le reste du code.
+- Les captures d'entraînement, les features extraites et les manifestes de
+  session **ne sont pas redistribués** et ne sont concédés par aucune licence
+  ici. Aucun droit n'est accordé sur l'image des personnes filmées : les
+  signataires ont consenti à l'entraînement et à la publication des poids
+  dérivés, pas à la diffusion des enregistrements bruts.
 
 ## Ressources écartées (non intégrées)
 

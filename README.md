@@ -16,7 +16,7 @@
 <img alt="Model size 147 KB" src="https://img.shields.io/badge/model-147%20KB-1559e8?style=flat-square">
 <img alt="Cross-signer 90.2%" src="https://img.shields.io/badge/cross--signer-90.2%25-16a34a?style=flat-square">
 <img alt="Tests 48 passing" src="https://img.shields.io/badge/tests-48%20passing-16a34a?style=flat-square">
-<img alt="Licence source-available" src="https://img.shields.io/badge/licence-source--available-d85e3c?style=flat-square">
+<img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-d85e3c?style=flat-square">
 </p>
 
 **100% on-device · no image ever leaves the machine · ~30 fps**
@@ -31,7 +31,7 @@
 
 ---
 
-Signs is a source-available platform for learning fingerspelling — the manual alphabet — in **LSF** (*Langue des Signes Française*, French Sign Language). The premise fits in one sentence:
+Signs is an open source platform for learning fingerspelling — the manual alphabet — in **LSF** (*Langue des Signes Française*, French Sign Language). The premise fits in one sentence:
 
 > **You form a letter in front of your webcam, and a neural network tells you in real time whether it's the right one — without a single frame leaving your computer.**
 
@@ -245,11 +245,11 @@ Collection protocol, known difficulties and phase-gate criteria: [ROAD.md](ROAD.
 
 ## 📄 Licence
 
-Released under the **Signs Personal Source-Available License** — see **[LICENSE](LICENSE)**.
+Released under the **GNU Affero General Public License v3.0** — see **[LICENSE](LICENSE)**.
 
-In short: you may read, study, modify and share this project **for non-commercial purposes**, keeping the same licence and the attribution notices. **Commercial rights are reserved to the author**; commercial use requires a separate written licence.
+You may use, study, modify and redistribute this project, commercially included. In return, any derivative stays under the AGPL — and section 13 extends that to network use: **host a modified version and its users must be able to obtain your source.**
+
+Third-party material bundled here is **not** covered by the AGPL and keeps its own terms — alphabet illustrations by **Clairette** via Wikimedia Commons (**CC BY-SA**), hand detection by **MediaPipe** (Google, Apache 2.0). Full details in **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
 
 > [!NOTE]
-> This is deliberately *not* an OSI-approved open source licence: it restricts commercial use.
-
-Third-party material keeps its own, often more permissive, terms — alphabet illustrations by **Clairette** via Wikimedia Commons (**CC BY-SA**), hand detection by **MediaPipe** (Google, Apache 2.0). Full details in **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
+> Training captures and extracted features are not distributed with the code and are not licensed here. No rights are granted in the likeness of any person appearing in the material used to train the model.

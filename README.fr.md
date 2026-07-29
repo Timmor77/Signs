@@ -16,7 +16,7 @@
 <img alt="Modèle 147 Ko" src="https://img.shields.io/badge/mod%C3%A8le-147%20Ko-1559e8?style=flat-square">
 <img alt="Inter-signataires 90,2%" src="https://img.shields.io/badge/inter--signataires-90,2%25-16a34a?style=flat-square">
 <img alt="48 tests" src="https://img.shields.io/badge/tests-48%20au%20vert-16a34a?style=flat-square">
-<img alt="Licence code ouvert" src="https://img.shields.io/badge/licence-code%20ouvert-d85e3c?style=flat-square">
+<img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-d85e3c?style=flat-square">
 </p>
 
 **100 % local · aucune image ne quitte l'appareil · ~30 i/s**
@@ -245,11 +245,11 @@ Protocole de collecte, difficultés connues et critères de passage : [ROAD.md](
 
 ## 📄 Licence
 
-Publié sous la **Signs Personal Source-Available License** — voir **[LICENSE](LICENSE)**.
+Publié sous la **GNU Affero General Public License v3.0** — voir **[LICENSE](LICENSE)**.
 
-En résumé : vous pouvez lire, étudier, modifier et partager ce projet **à des fins non commerciales**, en conservant la même licence et les mentions d'attribution. **Les droits commerciaux sont réservés à l'auteur** ; tout usage commercial nécessite une licence écrite séparée.
+Vous pouvez utiliser, étudier, modifier et redistribuer ce projet, y compris commercialement. En contrepartie, toute œuvre dérivée reste sous AGPL — et l'article 13 étend cette obligation à l'usage en réseau : **si vous hébergez une version modifiée, ses utilisateurs doivent pouvoir en obtenir le code source.**
+
+Les ressources tierces intégrées ici ne sont **pas** couvertes par l'AGPL et gardent leurs propres conditions — illustrations de l'alphabet par **Clairette** via Wikimedia Commons (**CC BY-SA**), détection de la main par **MediaPipe** (Google, Apache 2.0). Détails complets dans **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
 
 > [!NOTE]
-> Ce n'est volontairement *pas* une licence open source au sens de l'OSI : elle restreint l'usage commercial.
-
-Les ressources tierces gardent leurs propres conditions, souvent plus permissives — illustrations de l'alphabet par **Clairette** via Wikimedia Commons (**CC BY-SA**), détection de la main par **MediaPipe** (Google, Apache 2.0). Détails complets dans **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)**.
+> Les captures d'entraînement et les features extraites ne sont pas distribuées avec le code et ne sont pas concédées ici. Aucun droit n'est accordé sur l'image des personnes apparaissant dans le matériel ayant servi à entraîner le modèle.
