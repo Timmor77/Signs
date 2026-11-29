@@ -526,6 +526,16 @@ html { scrollbar-color: #d6d3ca transparent; }
    au conteneur, qui suit alors la colonne de texte. */
 .hero-visual img { position: absolute; inset: 0; }
 
+/* Pouce coupe a droite : dans la photo d'origine, le pouce de la main levee
+   s'arretait a 44 px du bord (sur 966). Des que le cadre devenait plus etroit
+   que la photo (ecrans hauts), le recadrage `cover` a 63 % rognait la droite
+   et le pouce sortait, de 5 % du cadre a 1440x1100. La photo a ete pivotee de
+   3,5 degres vers la gauche autour du coin bas-droit (le mur reconstitue
+   dans les coins), ce qui ramene le pouce a 108 px du bord. L'ancrage a 80 %
+   garde ensuite le pouce dans le cadre a toutes les tailles testees, survol
+   compris. Le mobile garde son propre cadrage (60 % 35 %). */
+@media (min-width: 761px) { .hero-visual img { object-position: 80% center; } }
+
 /* Le plan bleu du hero recouvrait 31 % de la hauteur de l'image en aplat
    opaque, et coupait la seconde main. Il devient un voile : plus bas, plus
    fin, et fondu vers le haut pour que la photo traverse au lieu d'etre
