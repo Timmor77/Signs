@@ -278,3 +278,12 @@ phase 3D).
   présente dans les deux sens : confusion la plus robuste, cible RGB. Coût
   assumé : plus aucun signataire vierge pour les futures sélections.
   Rapport : `reports/static_signers_v14/REPORT.md`.
+- 2026-12-23 — V15 (`apps/web/scripts/evaluate-inference.mjs`) : aucun
+  réentraînement, correction de l'entrée du modèle dans le navigateur. Les
+  coordonnées MediaPipe dépendent du format de l'image ; une webcam 16:9
+  montrait une main 3,2 fois plus étroite qu'à l'entraînement. Proportions
+  réelles rétablies, puis étirement constant de 4/3 : 67,8 → 82,2 % sur les
+  photos d'une troisième personne, 63,7 → 98,8 % sur les captures externes.
+  Étirement choisi sur ces mêmes sources, donc chiffres un peu optimistes.
+  Moyenne avec le miroir : aucun gain fiable. onnxruntime-web remplacé par
+  `mlp.js`, écart 3,0 × 10⁻⁷. Rapport : `reports/web_inference_v15/REPORT.md`.

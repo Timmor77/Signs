@@ -39,6 +39,11 @@ jobs:
         working-directory: apps/web
         run: npm ci
 
+      # Une lettre mal lue ou un contenu incohérent ne doit pas être publié.
+      - name: Tester
+        working-directory: apps/web
+        run: npm test
+
       # `prebuild` télécharge le modèle MediaPipe (empreinte SHA-256 vérifiée)
       # et copie le WASM depuis node_modules : rien de tout cela n'est versionné.
       - name: Construire le site

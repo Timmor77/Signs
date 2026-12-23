@@ -2,24 +2,23 @@
 
 # ✋ Signs
 
-### Apprendre l'alphabet de la Langue des Signes Française — avec un modèle qui vous corrige en direct, entièrement dans le navigateur.
+### Apprendre l'alphabet de la Langue des Signes Française : une main 3D épelle votre prénom, puis votre webcam vérifie chaque lettre.
 
 <p>
 <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&style=flat-square">
 <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white&style=flat-square">
 <img alt="Django 5" src="https://img.shields.io/badge/Django-5-092E20?logo=django&logoColor=white&style=flat-square">
-<img alt="ONNX Runtime Web" src="https://img.shields.io/badge/ONNX%20Runtime-Web-005CED?logo=onnx&logoColor=white&style=flat-square">
 <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-Hands-0097A7?style=flat-square">
 </p>
 
 <p>
 <img alt="Modèle 147 Ko" src="https://img.shields.io/badge/mod%C3%A8le-147%20Ko-1559e8?style=flat-square">
 <img alt="Inter-signataires 90,2%" src="https://img.shields.io/badge/inter--signataires-90,2%25-16a34a?style=flat-square">
-<img alt="50 tests" src="https://img.shields.io/badge/tests-50%20au%20vert-16a34a?style=flat-square">
+<a href="https://github.com/Timmor77/Signs/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Timmor77/Signs/actions/workflows/tests.yml/badge.svg"></a>
 <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-d85e3c?style=flat-square">
 </p>
 
-**100 % local · aucune image ne quitte l'appareil · ~30 i/s**
+**100 % local · aucune image ne quitte l'appareil · suit une caméra à 60 i/s**
 
 ### [▶ Essayer la démo en ligne](https://timmor77.github.io/Signs/)
 
@@ -29,7 +28,7 @@
 
 <br>
 
-<img alt="Écran d'accueil de Signs — leçon 4 sur 12, Alphabet LSF" src="docs/screenshot-home.webp" width="900">
+<img alt="Accueil de Signs : une main 3D jaune épelle un mot" src="docs/screenshot-home.webp" width="900">
 
 </div>
 
@@ -45,12 +44,13 @@ Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'e
 
 |  | Fonction | Détail |
 |:--:|---|---|
-| 🎥 | **Reconnaissance en direct** | MediaPipe repère 21 points de la main, un MLP ONNX de 147 Ko classe la lettre à ~30 images/s, une moyenne glissante la stabilise. La lettre se valide quand vous la tenez. |
-| 🎯 | **Deux façons de pratiquer** | *Guidé* affiche le modèle de la lettre à côté de la caméra, pour reproduire. *De mémoire* ne donne que la lettre et la description du geste — même moteur, seule l'aide visuelle change. |
-| 📚 | **Un vrai parcours** | 12 leçons progressives — contenu pédagogique, fiches lettres, quiz notés. Pas des coquilles vides : les quiz alimentent une vraie progression. |
-| 🔤 | **Dictionnaire visuel** | Les 26 configurations de main, illustrées et recherchables, chacune menant directement à la pratique caméra. |
-| 🔒 | **Vie privée par conception** | La caméra ne transmet rien. Le modèle est servi en statique et tourne côté client. |
-| 👤 | **Compte facultatif** | Tout le parcours fonctionne sans : la progression reste sur l'appareil et remonte au compte à l'inscription, jamais perdue en silence. Le compte ajoute l'API Django REST — sessions, maîtrise, révisions espacées, régularité. |
+| ✋ | **Une main 3D qui épelle** | Écrivez un prénom et regardez-le signé, lettre par lettre. Chaque forme se tourne dans tous les sens, s'inverse pour les gauchers, et J, P et Z sont animés. Le modèle de reconnaissance vérifie lui-même que chaque pose se lit comme la bonne lettre. |
+| 🎥 | **Reconnaissance en direct** | MediaPipe repère 21 points de la main, un réseau de 147 Ko lit la lettre, une courte moyenne la stabilise. La lettre se valide quand vous la tenez. |
+| 🧭 | **Un coach, pas une note** | Si la lettre est fausse, chaque doigt est comparé à la pose attendue et une seule consigne s'affiche : « Tendez l'index et le majeur ». Sans aucune donnée d'entraînement supplémentaire. |
+| 📚 | **Un vrai parcours** | 12 leçons courtes, des quiz visuels, des comparaisons entre lettres proches et des mots entiers à épeler. Rien n'est verrouillé. |
+| 🔁 | **Révisions espacées** | Les lettres reviennent après 1, 3, 7, 14 puis 30 jours, tant que vous les retrouvez sans modèle. L'alphabet se colore à mesure que vous apprenez. |
+| 🔒 | **Vie privée par conception** | La caméra ne transmet rien, et le site publié embarque une politique de sécurité (CSP) qui fait refuser au navigateur tout envoi vers un autre serveur. |
+| 👤 | **Compte facultatif** | Tout le parcours fonctionne sans : la progression reste sur l'appareil et remonte au compte à l'inscription, jamais perdue en silence. Le compte ajoute l'API Django REST, qui synchronise leçons, lettres et jours de pratique entre appareils. |
 
 ## 🧠 Comment ça marche
 
@@ -58,10 +58,11 @@ Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'e
 flowchart LR
     A["📹 Webcam"] --> B["MediaPipe<br/>Hand Landmarker"]
     B --> C["21 landmarks<br/>(x, y, z)"]
-    C --> D["Normalisation<br/>centrée poignet<br/>échelle paume"]
-    D --> E["MLP ONNX<br/>84 → 192 → 96 → 23"]
-    E --> F["Moyenne glissante<br/>9 frames"]
-    F --> G["✅ Lettre validée<br/>tenue 12 frames"]
+    C --> D["Normalisation<br/>vraies proportions<br/>centrée poignet, échelle paume"]
+    D --> E["MLP<br/>84 → 192 → 96 → 23"]
+    E --> F["Moyenne temporelle<br/>320 ms"]
+    F --> G["✅ Lettre validée<br/>tenue 0,7 s"]
+    C --> H["Coach<br/>doigt par doigt"]
 
     style A fill:#eef3ff,stroke:#1559e8,color:#14315f
     style E fill:#1559e8,stroke:#0f47c8,color:#ffffff
@@ -75,11 +76,11 @@ Tout ce qui précède s'exécute **dans l'onglet du navigateur**. La partie Pyth
 
 <br>
 
-**1. La normalisation est ce qui rend le tout possible.** Les coordonnées brutes dépendent de la position de la main dans le cadre et de sa distance à la caméra. Recentrer sur le poignet et diviser par la taille de la paume supprime les deux : le modèle voit une *forme*, pas une position.
+**1. La normalisation est ce qui rend le tout possible.** Les coordonnées brutes dépendent de la position de la main dans le cadre et de sa distance à la caméra. Recentrer sur le poignet et diviser par la taille de la paume supprime les deux : le modèle voit une *forme*, pas une position. Le format de l'image compte tout autant : les vidéos d'entraînement sont en portrait, les webcams en paysage, et jusqu'à la V15 le navigateur montrait au modèle une main trois fois trop étroite.
 
-**2. L'agrégation temporelle a battu toutes les idées plus sophistiquées.** Moyenner les probabilités sur 9 frames fait mieux qu'un ensemble de 5 graines et que la TTA — deux techniques plus coûteuses pour *aucun* gain en top-1. Le stabilisateur le moins cher a gagné.
+**2. L'agrégation temporelle a battu toutes les idées plus sophistiquées.** Moyenner les probabilités sur quelques images fait mieux qu'un ensemble de 5 graines et que la TTA — deux techniques plus coûteuses pour *aucun* gain en top-1. Le stabilisateur le moins cher a gagné.
 
-**3. La parité est vérifiée, pas supposée.** L'export échoue bruyamment si la sortie ONNX dérive de celle de scikit-learn ; l'écart actuel est de **7,2 × 10⁻⁷**, avec des labels identiques. Une fixture accompagne le modèle pour vérifier aussi le navigateur : tapez `await window.__signesParity()` dans la console de la page caméra.
+**3. La parité est vérifiée, pas supposée.** L'export échoue bruyamment si la sortie ONNX dérive de celle de scikit-learn ; l'écart actuel est de **7,2 × 10⁻⁷**, avec des labels identiques. Le navigateur exécute les mêmes poids en une trentaine de lignes de JavaScript, au lieu d'un moteur de 13,5 Mo, et des tests des deux côtés prouvent que les résultats coïncident. Pour le vérifier en direct : tapez `await window.__signesParity()` dans la console de la page caméra.
 
 </details>
 
@@ -102,9 +103,11 @@ Les deux signataires contribuent désormais à l'entraînement : la généralisa
 
 | Estimation inter-signataires | Parité sklearn ↔ ONNX | Taille du modèle | Débit |
 |:--:|:--:|:--:|:--:|
-| **90,2 %** <br><sub>leave-one-subject-out</sub> | **7,2 × 10⁻⁷** <br><sub>vérifiée à l'export</sub> | **147 Ko** <br><sub>ONNX, sans quantisation</sub> | **~30 i/s** <br><sub>ordinateur courant</sub> |
+| **90,2 %** <br><sub>leave-one-subject-out</sub> | **7,2 × 10⁻⁷** <br><sub>vérifiée à l'export</sub> | **147 Ko** <br><sub>sans quantisation</sub> | **60 i/s** <br><sub>caméra simulée, Apple Silicon</sub> |
 
 </div>
+
+**Corriger l'entrée a rapporté plus que n'importe quel changement de modèle.** La V15 n'a rien collecté ni réentraîné. Rétablir les vraies proportions fait passer la précision sur webcam 16:9 de **67,8 % à 82,2 %** sur les photos d'une troisième personne, et de **63,7 % à 98,8 %** sur des captures externes. Petits effectifs, réserves et balayage complet : [`reports/web_inference_v15/`](reports/web_inference_v15/).
 
 <details>
 <summary><b>Les preuves — plis inter-signataires, et pourquoi le LOSO trompe</b></summary>
@@ -135,7 +138,7 @@ Les plis sont **asymétriques** : le signataire A fournit deux sessions, le B un
 
 `base` a le **pire** score LOSO et le **meilleur** score cross-signataire. Sélectionner sur LOSO aurait fait livrer `geo_v1`. Chaque variante géométrique coûte au moins 4 points sur une nouvelle personne.
 
-Protocoles complets et graphiques : [`reports/static_signers_v14/`](reports/static_signers_v14/) et [`reports/static_features_v13/`](reports/static_features_v13/) · journal V1 → V14 : [EXPERIMENTS.md](EXPERIMENTS.md)
+Protocoles complets et graphiques : [`reports/static_signers_v14/`](reports/static_signers_v14/) et [`reports/static_features_v13/`](reports/static_features_v13/) · journal V1 → V15 : [EXPERIMENTS.md](EXPERIMENTS.md)
 
 </details>
 
@@ -147,11 +150,12 @@ Protocoles complets et graphiques : [`reports/static_signers_v14/`](reports/stat
 | Couche | Technologies |
 |---|---|
 | Frontend | React 19, Vite 6, Phosphor Icons |
-| Inférence navigateur | `@mediapipe/tasks-vision`, `onnxruntime-web` (WASM) |
+| Main 3D | Cinématique et shader WebGL maison, sans bibliothèque 3D |
+| Inférence navigateur | `@mediapipe/tasks-vision` dans un Web Worker, JavaScript simple pour le réseau de lettres |
 | Backend | Django 5, Django REST Framework, sessions + CSRF |
 | Base de données | PostgreSQL (prod) · SQLite (dev) |
 | ML | scikit-learn, skl2onnx, NumPy, Matplotlib |
-| Outils | `uv` (Python), `npm`, `pytest` |
+| Outils | `uv` (Python), `npm`, `pytest`, `node --test`, GitHub Actions |
 
 ## 🚀 Démarrage rapide
 
@@ -175,7 +179,7 @@ uv run python apps/api/manage.py runserver 127.0.0.1:8000
 
 ```bash
 # Terminal 2 — frontend
-cd apps/web && npm run dev -- --port 4173
+cd apps/web && npm run dev
 ```
 
 Ouvrez **http://localhost:4173**. Sans `POSTGRES_HOST`, Django bascule automatiquement sur SQLite.
@@ -189,10 +193,10 @@ Ouvrez **http://localhost:4173**. Sans `POSTGRES_HOST`, Django bascule automatiq
 
 ```bash
 uv run --group ml pytest -q
-cd apps/web && npm run build
+cd apps/web && npm test && npm run build
 ```
 
-La suite de tests couvre le pipeline d'entraînement : elle a besoin du groupe `ml`, que `uv sync` seul n'installe pas puisqu'il se limite au nécessaire pour faire tourner l'application.
+La suite de tests couvre le pipeline d'entraînement : elle a besoin du groupe `ml`, que `uv sync` seul n'installe pas puisqu'il se limite au nécessaire pour faire tourner l'application. Trois tests lisent des manifestes de captures privées et sont ignorés sur un clone public.
 
 **PostgreSQL à la place de SQLite :**
 
@@ -205,7 +209,9 @@ Utilisez ensuite les variables documentées dans `apps/api/.env.example`.
 **À savoir**
 
 - Les binaires MediaPipe sont copiés automatiquement par `npm run dev` / `npm run build` (voir `apps/web/scripts/prepare-assets.mjs`). Ils ne sont pas versionnés.
-- `onnxruntime-web` doit rester dans `optimizeDeps.exclude` de `vite.config.mjs` — l'optimiseur de Vite ne sait pas relocaliser son `.wasm`, et retirer l'exclusion provoque une erreur `WebAssembly.compile`.
+- Le serveur de développement est fixé au port 4173, seul autorisé en écriture par Django (`CORS_ALLOWED_ORIGINS`).
+- Après un changement du modèle ONNX, lancez `python -m ml.export_web_weights` : le navigateur lit les poids bruts, pas le fichier ONNX.
+- `cd apps/web && npm run evaluate` mesure le code de reconnaissance livré sur les mains de référence du dépôt.
 - La caméra exige un contexte sécurisé : `localhost` fonctionne, une IP locale en HTTP non.
 
 </details>

@@ -2,24 +2,23 @@
 
 # ✋ Signs
 
-### Learn the French Sign Language alphabet — with a model that corrects you in real time, entirely in your browser.
+### Learn the French Sign Language alphabet: a 3D hand spells your name, then your webcam checks every letter you sign.
 
 <p>
 <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&style=flat-square">
 <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white&style=flat-square">
 <img alt="Django 5" src="https://img.shields.io/badge/Django-5-092E20?logo=django&logoColor=white&style=flat-square">
-<img alt="ONNX Runtime Web" src="https://img.shields.io/badge/ONNX%20Runtime-Web-005CED?logo=onnx&logoColor=white&style=flat-square">
 <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-Hands-0097A7?style=flat-square">
 </p>
 
 <p>
 <img alt="Model size 147 KB" src="https://img.shields.io/badge/model-147%20KB-1559e8?style=flat-square">
 <img alt="Cross-signer 90.2%" src="https://img.shields.io/badge/cross--signer-90.2%25-16a34a?style=flat-square">
-<img alt="Tests 50 passing" src="https://img.shields.io/badge/tests-50%20passing-16a34a?style=flat-square">
+<a href="https://github.com/Timmor77/Signs/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Timmor77/Signs/actions/workflows/tests.yml/badge.svg"></a>
 <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-d85e3c?style=flat-square">
 </p>
 
-**100% on-device · no image ever leaves the machine · ~30 fps**
+**100% on-device · no image ever leaves the machine · keeps up with a 60 fps camera**
 
 ### [▶ Try the live demo](https://timmor77.github.io/Signs/)
 
@@ -29,7 +28,7 @@
 
 <br>
 
-<img alt="Signs home screen — lesson 4 of 12, Alphabet LSF" src="docs/screenshot-home.webp" width="900">
+<img alt="Signs home screen: a yellow 3D hand spelling a word" src="docs/screenshot-home.webp" width="900">
 
 </div>
 
@@ -45,12 +44,13 @@ This is not a commercial product, nor a claim to "translate sign language". It i
 
 |  | Feature | Detail |
 |:--:|---|---|
-| 🎥 | **Live recognition** | MediaPipe locates 21 hand landmarks, a 147 KB ONNX MLP classifies the letter at ~30 fps, a rolling average stabilises it. A letter validates once you hold it. |
-| 🎯 | **Two ways to practise** | *Guided* shows the reference handshape beside the camera, to copy. *From memory* gives only the letter and a description of the gesture — the model stays the same, only the visual help changes. |
-| 📚 | **A real curriculum** | 12 progressive lessons — teaching content, letter cards, graded quizzes. Not empty shells: quiz answers feed genuine mastery tracking. |
-| 🔤 | **Visual dictionary** | All 26 handshapes, illustrated and searchable, each linking straight into camera practice. |
-| 🔒 | **Private by design** | The camera transmits nothing. The model is served statically and runs client-side. |
-| 👤 | **Accounts, optional** | The whole course runs without one — progress is kept on the device and pushed to the account on sign-up, never silently lost. Signing up adds a Django REST API: sessions, mastery, spaced reviews, practice streak. |
+| ✋ | **A 3D hand that spells** | Type a name and watch it signed, letter by letter. Every handshape can be turned around, mirrored for left-handers, and J, P and Z are animated. The recognition model itself checks that each pose reads as the right letter. |
+| 🎥 | **Live recognition** | MediaPipe locates 21 hand landmarks, a 147 KB network reads the letter, a short time average stabilises it. A letter validates once you hold it. |
+| 🧭 | **A coach, not a score** | When the letter is wrong, each finger is compared with the expected pose and you get one instruction: "Extend the index and middle fingers". No extra training data involved. |
+| 📚 | **A real curriculum** | 12 short lessons with visual quizzes, comparisons of look-alike letters, and whole words to spell. Nothing is locked. |
+| 🔁 | **Spaced review** | Letters come back after 1, 3, 7, 14, then 30 days, as long as you recall them without the model. The alphabet chart colours in as you learn. |
+| 🔒 | **Private by design** | The camera transmits nothing, and the published site ships a Content Security Policy that makes the browser refuse to send data anywhere else. |
+| 👤 | **Accounts, optional** | The whole course runs without one — progress is kept on the device and pushed to the account on sign-up, never silently lost. Signing up adds a Django REST API that syncs lessons, letters and practice days across devices. |
 
 ## 🧠 How it works
 
@@ -58,10 +58,11 @@ This is not a commercial product, nor a claim to "translate sign language". It i
 flowchart LR
     A["📹 Webcam"] --> B["MediaPipe<br/>Hand Landmarker"]
     B --> C["21 landmarks<br/>(x, y, z)"]
-    C --> D["Normalisation<br/>wrist-centred<br/>palm-scaled"]
-    D --> E["ONNX MLP<br/>84 → 192 → 96 → 23"]
-    E --> F["Rolling average<br/>9 frames"]
-    F --> G["✅ Letter validated<br/>held 12 frames"]
+    C --> D["Normalisation<br/>true proportions<br/>wrist-centred, palm-scaled"]
+    D --> E["MLP<br/>84 → 192 → 96 → 23"]
+    E --> F["Time average<br/>320 ms"]
+    F --> G["✅ Letter validated<br/>held 0.7 s"]
+    C --> H["Coach<br/>finger by finger"]
 
     style A fill:#eef3ff,stroke:#1559e8,color:#14315f
     style E fill:#1559e8,stroke:#0f47c8,color:#ffffff
@@ -75,11 +76,11 @@ Everything above runs **in the browser tab**. The Python side exists only to tra
 
 <br>
 
-**1. Normalisation is what makes it work at all.** Raw landmark coordinates depend on where your hand sits in frame and how far it is from the camera. Re-centring on the wrist and dividing by palm size removes both, so the model sees a *shape*, not a position.
+**1. Normalisation is what makes it work at all.** Raw landmark coordinates depend on where your hand sits in frame and how far it is from the camera. Re-centring on the wrist and dividing by palm size removes both, so the model sees a *shape*, not a position. Aspect ratio matters just as much: training videos are portrait, webcams are landscape, and until V15 the browser fed the model a hand three times too narrow.
 
-**2. Temporal aggregation beat every fancier idea.** Averaging probabilities over 9 frames outperformed a 5-seed ensemble and test-time augmentation — both of which cost more compute for *no* top-1 gain. The cheapest stabiliser won.
+**2. Temporal aggregation beat every fancier idea.** Averaging probabilities over consecutive frames outperformed a 5-seed ensemble and test-time augmentation — both of which cost more compute for *no* top-1 gain. The cheapest stabiliser won.
 
-**3. Parity is verified, not assumed.** Export fails loudly if the ONNX output drifts from training-time scikit-learn output; the current gap is **7.2 × 10⁻⁷** with identical predicted labels. A fixture ships with the model so the browser can be checked too — run `await window.__signesParity()` in the console on the camera page.
+**3. Parity is verified, not assumed.** Export fails loudly if the ONNX output drifts from training-time scikit-learn output; the current gap is **7.2 × 10⁻⁷** with identical predicted labels. The browser runs the same weights in about thirty lines of JavaScript instead of a 13.5 MB runtime, and tests on both sides prove the two agree. You can check it live: run `await window.__signesParity()` in the console on the camera page.
 
 </details>
 
@@ -102,9 +103,11 @@ Both signers now contribute to training, so generalisation is **estimated by lea
 
 | Cross-signer estimate | sklearn ↔ ONNX parity | Model size | Throughput |
 |:--:|:--:|:--:|:--:|
-| **90.2%** <br><sub>leave-one-subject-out</sub> | **7.2 × 10⁻⁷** <br><sub>verified at export</sub> | **147 KB** <br><sub>ONNX, no quantisation</sub> | **~30 fps** <br><sub>commodity laptop</sub> |
+| **90.2%** <br><sub>leave-one-subject-out</sub> | **7.2 × 10⁻⁷** <br><sub>verified at export</sub> | **147 KB** <br><sub>no quantisation</sub> | **60 fps** <br><sub>simulated camera, Apple Silicon</sub> |
 
 </div>
+
+**Fixing the input was worth more than any model change.** V15 collected nothing and retrained nothing. Restoring true proportions raised accuracy on a 16:9 webcam from **67.8% to 82.2%** on photos of a third person, and from **63.7% to 98.8%** on external captures. Small samples, honest caveats and the full sweep are in [`reports/web_inference_v15/`](reports/web_inference_v15/).
 
 <details>
 <summary><b>The evidence — cross-signer folds, and why LOSO misleads</b></summary>
@@ -135,7 +138,7 @@ The folds are **asymmetric**: signer A contributes two sessions, signer B only o
 
 `base` has the **worst** LOSO score and the **best** cross-signer score. Selecting on LOSO would have shipped `geo_v1`. Every geometric variant costs at least 4 points on a new person.
 
-Full protocols and charts: [`reports/static_signers_v14/`](reports/static_signers_v14/) and [`reports/static_features_v13/`](reports/static_features_v13/) · complete V1 → V14 log: [EXPERIMENTS.md](EXPERIMENTS.md)
+Full protocols and charts: [`reports/static_signers_v14/`](reports/static_signers_v14/) and [`reports/static_features_v13/`](reports/static_features_v13/) · complete V1 → V15 log: [EXPERIMENTS.md](EXPERIMENTS.md)
 
 </details>
 
@@ -147,11 +150,12 @@ Full protocols and charts: [`reports/static_signers_v14/`](reports/static_signer
 | Layer | Technologies |
 |---|---|
 | Frontend | React 19, Vite 6, Phosphor Icons |
-| Browser inference | `@mediapipe/tasks-vision`, `onnxruntime-web` (WASM) |
+| 3D hand | Hand-written kinematics and WebGL shader, no 3D library |
+| Browser inference | `@mediapipe/tasks-vision` in a Web Worker, plain JavaScript for the letter network |
 | Backend | Django 5, Django REST Framework, sessions + CSRF |
 | Database | PostgreSQL (prod) · SQLite (dev) |
 | ML | scikit-learn, skl2onnx, NumPy, Matplotlib |
-| Tooling | `uv` (Python), `npm`, `pytest` |
+| Tooling | `uv` (Python), `npm`, `pytest`, `node --test`, GitHub Actions |
 
 ## 🚀 Quick start
 
@@ -175,7 +179,7 @@ uv run python apps/api/manage.py runserver 127.0.0.1:8000
 
 ```bash
 # Terminal 2 — frontend
-cd apps/web && npm run dev -- --port 4173
+cd apps/web && npm run dev
 ```
 
 Open **http://localhost:4173**. Without `POSTGRES_HOST`, Django falls back to SQLite automatically.
@@ -189,10 +193,10 @@ Open **http://localhost:4173**. Without `POSTGRES_HOST`, Django falls back to SQ
 
 ```bash
 uv run --group ml pytest -q
-cd apps/web && npm run build
+cd apps/web && npm test && npm run build
 ```
 
-The test suite covers the training pipeline, so it needs the `ml` group — `uv sync` alone installs only what the app needs to run.
+The test suite covers the training pipeline, so it needs the `ml` group — `uv sync` alone installs only what the app needs to run. Three tests read private capture manifests and are skipped on a public clone.
 
 **PostgreSQL instead of SQLite:**
 
@@ -205,7 +209,9 @@ Then set the variables documented in `apps/api/.env.example`.
 **Notes**
 
 - MediaPipe binaries are copied automatically by `npm run dev` / `npm run build` (see `apps/web/scripts/prepare-assets.mjs`). They are not version-controlled.
-- `onnxruntime-web` must stay in `optimizeDeps.exclude` in `vite.config.mjs` — the Vite dev optimiser cannot relocate its `.wasm`, and removing the exclusion produces a `WebAssembly.compile` error.
+- The dev server is pinned to port 4173 because Django only trusts writes from that origin (`CORS_ALLOWED_ORIGINS`).
+- After changing the ONNX model, run `python -m ml.export_web_weights`: the browser reads the raw weights, not the ONNX file.
+- `cd apps/web && npm run evaluate` measures the shipped recognition code on the bundled reference hands.
 - The camera needs a secure context: `localhost` works, a bare LAN IP over HTTP will not.
 
 </details>

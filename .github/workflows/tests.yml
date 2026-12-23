@@ -1,0 +1,45 @@
+# Tests a chaque proposition de changement et sur main.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm test
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # OpenCV, tire par MediaPipe, a besoin de ces bibliotheques systeme.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1
+      - run: uv sync --locked --group ml
+      # Une migration oubliee casserait la base au deploiement suivant.
+      - run: uv run --group ml python apps/api/manage.py makemigrations --check --dry-run
+      - run: uv run --group ml pytest -q

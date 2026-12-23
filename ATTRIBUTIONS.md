@@ -22,7 +22,11 @@ prime sur ce résumé.
   3.0) et GFDL 1.2+.
 - **Obligations** : créditer l'auteur et conserver le partage à l'identique
   (share-alike) pour toute œuvre dérivée de ces images. Le crédit s'affiche
-  dans l'application sous chaque fiche lettre et dans le dictionnaire.
+  dans l'application à côté de chaque photo et dans la page « À propos ».
+- **Dérivés** : les poses des mains 3D (`apps/web/src/hand/poses.js`) et les
+  points de repère `apps/web/tests/fixtures/reference-hands.json` ont été
+  établis à partir de ces photos. Le crédit et le partage à l'identique
+  s'appliquent aussi à eux.
 
 Une planche d'ensemble de l'alphabet est également disponible en **domaine
 public** ([File:Alphabet LSF.gif](https://commons.wikimedia.org/wiki/File:Alphabet_LSF.gif))
@@ -34,10 +38,6 @@ si une image sans contrainte d'attribution est préférée.
   bibliothèque `@mediapipe/tasks-vision`. Licence **Apache 2.0**. Le binaire
   n'est pas versionné : il est téléchargé/copié par
   `apps/web/scripts/prepare-assets.mjs`.
-
-## Exécution du modèle dans le navigateur
-
-- **onnxruntime-web** (Microsoft) — licence **MIT**.
 
 ## Modèle de reconnaissance des lettres
 
@@ -61,4 +61,11 @@ non utilisées** :
 
 ## Polices
 
-- **DM Sans** et **Instrument Serif** — Google Fonts, **SIL Open Font License 1.1**.
+- **Bricolage Grotesque** (Mathieu Triay) — **SIL Open Font License 1.1**. Servie
+  par le site lui-même (paquet `@fontsource-variable/bricolage-grotesque`) : aucune
+  requête vers Google Fonts.
+
+## Couleurs
+
+- La palette bleu nuit, turquoise et jaune s'inspire du drapeau sourd créé par
+  l'artiste **Arnaud Balard**. Le drapeau lui-même n'est pas reproduit.
