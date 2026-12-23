@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadRecognition } from "./client.js";
 import { coachLetter, measureHand } from "./coach.js";
-import { HAND_CONNECTIONS, PredictionSmoother, topK } from "./staticAlphabet.js";
+import { GAP_MS, MOTION_START, MotionReader } from "./motion.js";
+import { HAND_CONNECTIONS, PredictionSmoother, isDynamic, topK } from "./staticAlphabet.js";
 
 // La pose doit etre tenue ce temps-la, avec au moins cette probabilite.
 export const HOLD_MS = 700;
 const MIN_CONFIDENCE = 0.6;
 
-const EMPTY = { hand: false, lost: false, letter: null, confidence: 0, hold: 0, matching: false, top3: [], coach: null, fps: 0, signing: null };
+const EMPTY = { hand: false, lost: false, letter: null, confidence: 0, hold: 0, matching: false, top3: [], coach: null, motion: null, fps: 0, signing: null };
 
 // Nombre d'images d'affilee avant de croire qu'on signe de l'autre main.
 const HAND_FRAMES = 45;
@@ -54,7 +55,11 @@ export function useRecognition(target, { onHeld, turn = 0 } = {}) {
   const live = useRef({ target, onHeld });
   live.current = { target, onHeld };
   const heldFrom = useRef(null);
-  useEffect(() => { heldFrom.current = null; }, [target, turn]);
+  const motion = useRef(null);
+  useEffect(() => {
+    heldFrom.current = null;
+    motion.current = isDynamic(target) ? new MotionReader(target) : null;
+  }, [target, turn]);
 
   const load = useCallback(() => {
     setModelStatus("loading");
@@ -92,6 +97,7 @@ export function useRecognition(target, { onHeld, turn = 0 } = {}) {
     let signing = null;
     let sameHand = 0;
     let lastHand = null;
+    let seenAt = 0;
 
     const step = async () => {
       if (!running.current) return;
@@ -122,22 +128,34 @@ export function useRecognition(target, { onHeld, turn = 0 } = {}) {
       if (!reading) {
         drawHand(canvas, video, null);
         // Une image ratee n'efface rien ; une vraie absence, si.
-        if (!smoother.current.isGone(now)) return;
+        // Un geste rapide est flou : J, P et Z laissent plus de temps.
+        if (!smoother.current.isGone(now) || (motion.current && now - seenAt < GAP_MS)) return;
         heldFrom.current = null;
         setResult({ ...EMPTY, fps, lost: seen });
         return;
       }
       seen = true;
+      seenAt = now;
       sameHand = reading.hand === lastHand ? sameHand + 1 : 0;
       lastHand = reading.hand;
       if (sameHand >= HAND_FRAMES) signing = lastHand;
       const { smoothed, label, confidence } = smoother.current.push(reading.probabilities, now);
+      const aspect = video.videoWidth / video.videoHeight;
+      if (motion.current) {
+        // J, P et Z : c'est le geste qui compte, pas la pose d'un instant.
+        const state = motion.current.push({ ...reading, aspect, now });
+        drawHand(canvas, video, reading.landmarks, state.step > 0);
+        const coach = state.step ? null : coachLetter(MOTION_START[wanted], measureHand(reading.world, reading.landmarks, aspect), wanted === "Z" ? null : label);
+        setResult({ ...EMPTY, hand: true, letter: label, confidence, hold: state.progress, matching: state.done, motion: { ...state, letter: wanted }, coach, fps, signing });
+        if (state.done) held?.(wanted, 1);
+        return;
+      }
       const matching = label === wanted && confidence >= MIN_CONFIDENCE;
       if (!matching) heldFrom.current = null;
       else heldFrom.current ??= now;
       const hold = matching ? Math.min(1, (now - heldFrom.current) / HOLD_MS) : 0;
       drawHand(canvas, video, reading.landmarks, matching);
-      const measure = measureHand(reading.world, reading.landmarks, video.videoWidth / video.videoHeight);
+      const measure = measureHand(reading.world, reading.landmarks, aspect);
       setResult({ hand: true, lost: false, letter: label, confidence, hold, matching, top3: topK(smoothed), coach: coachLetter(wanted, measure, label), fps, signing });
       if (hold >= 1) {
         heldFrom.current = null;

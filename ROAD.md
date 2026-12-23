@@ -822,7 +822,8 @@ protocole LOSO (`ml/train_static_loso_v7.py`).
 2. conserver une troisième session comme test final d'un autre jour, fermée
    pendant tous les réglages ;
 3. définir les fenêtres temporelles fixes et le padding du futur TCN ;
-4. produire une baseline temporelle séparée sur `J`, `P` et `Z` ;
+4. ~~produire une baseline temporelle séparée sur `J`, `P` et `Z`~~ : fait en V16,
+   par règles ; recueillir des prises d'autres personnes pour la mesurer mieux ;
 5. entraîner une baseline RGB légère sur les crops autorisés et mesurer son
    gain réel sur les confusions du MLP ;
 6. calibrer le rejet d'inconnu, puis seulement intégrer le meilleur modèle

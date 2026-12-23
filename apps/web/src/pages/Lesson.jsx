@@ -40,7 +40,7 @@ function LetterStep({ letter }) {
         <h1 className="step-letter" aria-label={`Lettre ${letter}`}>{letter}</h1>
         <p className="letter-tip">{info.tip}</p>
         <p>{info.detail}</p>
-        {info.dynamic && <p className="note">La caméra ne sait pas encore vérifier cette lettre. Entraînez-vous en suivant la main.</p>}
+        {info.dynamic && <p className="note">Cette lettre se fait en mouvement. La main rejoue le geste en boucle : suivez-la.</p>}
         {photo && <small>{photoCaption(letter, preferences.hand)}</small>}
       </div>
     </div>

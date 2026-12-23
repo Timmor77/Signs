@@ -66,7 +66,7 @@
         "scope": "entrainement du modele et publication des poids derives",
         "excludes": "publication des captures brutes, qui restent locales"
       },
-      "notes": "Second signataire (petit frere), morphologie de main differente. Utilise comme test signer-independent jusqu'a la V13, puis integre a l'entrainement en V14 apres accord. Depuis la V14 le projet n'a plus de signataire tenu a l'ecart : la generalisation est estimee par validation croisee leave-one-subject-out. J/P/Z non revises (extraction --static-only), reserves au seul modele statique.",
+      "notes": "Second signataire (petit frere), morphologie de main differente. Utilise comme test signer-independent jusqu'a la V13, puis integre a l'entrainement en V14 apres accord. Depuis la V14 le projet n'a plus de signataire tenu a l'ecart : la generalisation est estimee par validation croisee leave-one-subject-out. J/P/Z non extraits avec le reste (extraction --static-only) ; leurs prises servent de test au lecteur de gestes depuis la V16, jamais au reglage.",
       "manifest": "Data/manifests/session_003_signer_b.csv",
       "feature_manifest": "Data/manifests/session_003_signer_b_landmarks.csv"
     },

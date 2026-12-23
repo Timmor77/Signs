@@ -45,7 +45,7 @@ Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'e
 |  | Fonction | Détail |
 |:--:|---|---|
 | ✋ | **Une main 3D qui épelle** | Écrivez un prénom et regardez-le signé, lettre par lettre. Chaque forme se tourne dans tous les sens, s'inverse pour les gauchers, et J, P et Z sont animés. Le modèle de reconnaissance vérifie lui-même que chaque pose se lit comme la bonne lettre. |
-| 🎥 | **Reconnaissance en direct** | MediaPipe repère 21 points de la main, un réseau de 147 Ko lit la lettre, une courte moyenne la stabilise. La lettre se valide quand vous la tenez. |
+| 🎥 | **Reconnaissance en direct** | MediaPipe repère 21 points de la main, un réseau de 147 Ko lit la lettre, une courte moyenne la stabilise. La lettre se valide quand vous la tenez. J, P et Z sont suivis trait par trait. |
 | 🧭 | **Un coach, pas une note** | Si la lettre est fausse, chaque doigt est comparé à la pose attendue et une seule consigne s'affiche : « Tendez l'index et le majeur ». Sans aucune donnée d'entraînement supplémentaire. |
 | 📚 | **Un vrai parcours** | 12 leçons courtes, des quiz visuels, des comparaisons entre lettres proches et des mots entiers à épeler. Rien n'est verrouillé. |
 | 🔁 | **Révisions espacées** | Les lettres reviennent après 1, 3, 7, 14 puis 30 jours, tant que vous les retrouvez sans modèle. L'alphabet se colore à mesure que vous apprenez. |
@@ -138,12 +138,12 @@ Les plis sont **asymétriques** : le signataire A fournit deux sessions, le B un
 
 `base` a le **pire** score LOSO et le **meilleur** score cross-signataire. Sélectionner sur LOSO aurait fait livrer `geo_v1`. Chaque variante géométrique coûte au moins 4 points sur une nouvelle personne.
 
-Protocoles complets et graphiques : [`reports/static_signers_v14/`](reports/static_signers_v14/) et [`reports/static_features_v13/`](reports/static_features_v13/) · journal V1 → V15 : [EXPERIMENTS.md](EXPERIMENTS.md)
+Protocoles complets et graphiques : [`reports/static_signers_v14/`](reports/static_signers_v14/) et [`reports/static_features_v13/`](reports/static_features_v13/) · journal V1 → V16 : [EXPERIMENTS.md](EXPERIMENTS.md)
 
 </details>
 
 > [!WARNING]
-> **Honnêteté méthodologique.** Avec seulement deux signataires, 90,2 % est une estimation sur deux plis, pas une garantie — et le second signataire est *semi-indépendant*, puisqu'il a pu apprendre en copiant le style du premier. Avec n = 23 lettres par personne, **une erreur = 4,3 points**. Les deux signataires entraînant désormais le modèle, **il ne reste aucune personne tenue à l'écart** : un chiffre réellement indépendant exigerait de recruter une troisième personne. Les lettres dynamiques `J`, `P`, `Z` attendent un modèle temporel et sont affichées « bientôt » dans l'interface.
+> **Honnêteté méthodologique.** Avec seulement deux signataires, 90,2 % est une estimation sur deux plis, pas une garantie — et le second signataire est *semi-indépendant*, puisqu'il a pu apprendre en copiant le style du premier. Avec n = 23 lettres par personne, **une erreur = 4,3 points**. Les deux signataires entraînant désormais le modèle, **il ne reste aucune personne tenue à l'écart** : un chiffre réellement indépendant exigerait de recruter une troisième personne. Les lettres en mouvement `J`, `P`, `Z` sont lues par des règles explicites, pas par un réseau : 9 prises sur 9 chez la personne qui n'a pas servi aux réglages, un petit échantillon ([`reports/motion_letters_v16/`](reports/motion_letters_v16/)).
 
 ## 🛠️ Stack
 
@@ -246,7 +246,7 @@ Chacune écrit un `REPORT.md`, un `metrics.json` et des graphiques dans `reports
 <br>
 
 - **Les vidéos et features d'entraînement ne sont pas versionnées** (voir `.gitignore`). Seuls le code, les rapports, le modèle déployé et le fichier de *gouvernance* du dataset (`Data/manifests/dataset_registry.json`) le sont.
-- Le **signataire B** contribue à l'entraînement depuis la V14, avec un accord consigné (champ `consent` du registre). Cet accord couvre les poids du modèle, **pas** les captures brutes : celles-ci restent locales et non publiées, comme depuis le début.
+- Le **signataire B** contribue à l'entraînement depuis la V14, avec un accord consigné (champ `consent` du registre). Cet accord couvre les poids du modèle, **pas** les captures brutes : celles-ci ne sont envoyées nulle part, pas même dans la sauvegarde privée de l'auteur.
 - En conséquence, le projet n'a **plus aucun signataire tenu à l'écart**. La généralisation est désormais estimée par validation croisée, et toute future sélection de modèle hérite de ce signal plus faible. C'est un arbitrage assumé et à sens unique, documenté dans [`reports/static_signers_v14/`](reports/static_signers_v14/).
 - Le jeu de validation externe est de licence inconnue : il reste local et sert de diagnostic de développement, jamais de test final publiable.
 - Les datasets ASL ne sont pas utilisés comme vérité terrain LSF. C'est une autre langue.

@@ -2,6 +2,10 @@
 
 Ce dossier sépare les médias privés des métadonnées reproductibles.
 
+Une sauvegarde complète existe dans un dépôt Hugging Face **privé** de l'auteur, avec
+la même arborescence. Les positions GPS des vidéos iPhone y sont effacées, et les
+vidéos du signataire B n'y figurent pas : son accord prévoit qu'elles restent locales.
+
 ```text
 Data/
   raw/          vidéos iPhone originales, privées et ignorées par Git

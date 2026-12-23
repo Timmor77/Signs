@@ -16,12 +16,18 @@ const readSign = (letter) => ({ type: "quiz", kind: "lire", letter, options: shu
 // Une lettre est donnee, quelle est la bonne main ?
 const findSign = (letter) => ({ type: "quiz", kind: "trouver", letter, options: shuffled(letter, 4), prompt: `Où est la lettre ${letter} ?`, explain: LETTERS[letter].detail });
 
+function moving(letters) {
+  const [letter] = letters.filter((item) => LETTERS[item].dynamic);
+  const still = "Formez chaque lettre devant la caméra. Tenez la pose un instant pour la valider";
+  return letter ? `${still}. Pour le ${letter}, faites le geste en entier.` : `${still}.`;
+}
+
 function alphabetLesson(letters, { title, body, compare = [], quiz }) {
   return [
     { type: "read", title, body, spell: letters.join("") },
     ...letters.map((letter) => ({ type: "letter", letter })),
     ...compare.map((group) => ({ type: "compare", ...group })),
-    { type: "practice", letters: letters.filter((letter) => !LETTERS[letter].dynamic), title: "À vous de signer", body: "Formez chaque lettre devant la caméra. Tenez la pose un instant pour la valider." },
+    { type: "practice", letters, title: "À vous de signer", body: moving(letters) },
     ...quiz,
   ];
 }
@@ -130,7 +136,7 @@ export const LESSON_CONTENT = {
       spell: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
       body: [
         "Sur les 26 lettres, 23 sont immobiles : on tient la forme un instant.",
-        "J, P et Z demandent un mouvement. Vous les verrez animées, mais la caméra ne sait pas encore les vérifier.",
+        "J, P et Z demandent un mouvement. La main 3D vous montre le geste, et la caméra le suit étape par étape.",
       ],
     },
     { type: "compare", letters: ["D", "G", "L"], title: "Un index dressé, trois lettres", text: "Le pouce fait toute la différence : en rond avec les autres doigts (D), collé à l’index (G) ou écarté (L)." },

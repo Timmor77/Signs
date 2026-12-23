@@ -287,3 +287,10 @@ phase 3D).
   Étirement choisi sur ces mêmes sources, donc chiffres un peu optimistes.
   Moyenne avec le miroir : aucun gain fiable. onnxruntime-web remplacé par
   `mlp.js`, écart 3,0 × 10⁻⁷. Rapport : `reports/web_inference_v15/REPORT.md`.
+- 2026-12-23 — V16 (`apps/web/src/recognition/motion.js`) : la caméra vérifie
+  J, P et Z. Aucun réseau : 16 prises d'une seule personne ne suffisent pas, le
+  geste est lu par règles (rotation depuis un Y, bascule depuis un K, trois
+  traits qui descendent). Réglé sur le signataire A (16/16), testé sur les clips
+  du signataire B jamais exploités : 9/9, et 0 fausse alerte sur 225 essais.
+  Petit échantillon. Le P de la main 3D part désormais d'un K dressé. Rapport :
+  `reports/motion_letters_v16/REPORT.md`.

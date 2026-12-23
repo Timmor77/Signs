@@ -79,9 +79,7 @@ export function LetterPage({ letter }) {
         <h1 aria-label={`Lettre ${letter}`}>{letter}</h1>
         <p className="letter-tip">{LETTERS[letter].tip}</p>
         <p>{LETTERS[letter].detail}</p>
-        {isDynamic(letter)
-          ? <p className="note">C’est une lettre en mouvement. La caméra ne sait pas encore la vérifier.</p>
-          : <a className="button" href={href("camera", letter)}>Signer le {letter} à la caméra</a>}
+        <a className="button" href={href("camera", letter)}>Signer le {letter} à la caméra</a>
         <figure className="letter-photo">
           <img src={letterPhoto(letter)} alt={`Photo de la lettre ${letter} en LSF`} loading="lazy" />
           <figcaption>{photoCaption(letter, preferences.hand)}</figcaption>

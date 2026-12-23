@@ -3,6 +3,7 @@ import { CameraSlash, Check, Eye, EyeSlash, SkipForward, VideoCamera } from "@ph
 import { LETTERS } from "../content/letters.js";
 import { Applause, Hand } from "../hand/Hand.jsx";
 import { addPractice, recordLetter } from "../progress.js";
+import { MOTION_STEPS } from "../recognition/motion.js";
 import { isDynamic } from "../recognition/staticAlphabet.js";
 import { useRecognition } from "../recognition/useRecognition.js";
 import { updatePreferences, updateProgress, useStore } from "../store.js";
@@ -68,6 +69,16 @@ function FingerCheck({ fingers }) {
   );
 }
 
+// Les etapes d'une lettre en mouvement : faites, en cours, a venir.
+function StepCheck({ letter, step, done }) {
+  const steps = MOTION_STEPS[letter];
+  return (
+    <div className="step-check" role="img" aria-label={done ? "Geste terminé" : `Étape ${step + 1} sur ${steps.length}`}>
+      {steps.map(([title], i) => <span key={title} className={done || i < step ? "is-ok" : i === step ? "is-now" : ""} />)}
+    </div>
+  );
+}
+
 // Pendant que les doigts bougent, la lettre lue change sans cesse. Une consigne
 // n'apparait que si elle tient un instant ; une reussite s'affiche aussitot.
 function useSteady(value, delay = 350) {
@@ -81,12 +92,16 @@ function useSteady(value, delay = 350) {
   return value.tone === "ok" ? value : steady.tone === "ok" ? value : steady;
 }
 
-function message({ result, target, celebrating, hidden }) {
+function message({ result, target, motion, celebrating, hidden }) {
   if (celebrating) return { tone: "ok", title: `${target}, c’est validé`, detail: "" };
   if (!result.hand) {
     return result.lost
       ? { tone: "warn", title: "Main perdue de vue", detail: "Ouvrez la main à plat une seconde, elle sera reprise." }
       : { tone: "", title: "Montrez votre main", detail: "Entière dans l’image, poignet compris." };
+  }
+  if (motion) {
+    const [title, detail] = MOTION_STEPS[target][motion.step];
+    return { tone: "", title, detail: motion.tip ?? detail };
   }
   if (result.matching) return { tone: "ok", title: "C’est la bonne lettre", detail: "Tenez la pose." };
   if (result.letter === target) return { tone: "", title: "Presque", detail: result.coach?.tip ?? "Marquez davantage la forme." };
@@ -96,7 +111,6 @@ function message({ result, target, celebrating, hidden }) {
 
 function Summary({ results, title, onRestart, onDone, doneLabel }) {
   const learned = results.filter((entry) => !entry.skipped);
-  const skipped = results.filter((entry) => entry.skipped);
   return (
     <section className="session-summary" aria-labelledby="summary-title">
       <Applause />
@@ -105,11 +119,11 @@ function Summary({ results, title, onRestart, onDone, doneLabel }) {
         {results.map((entry, i) => (
           <li key={i} className={entry.skipped ? "is-skipped" : ""}>
             <strong>{entry.letter}</strong>
-            <span>{entry.skipped ? (isDynamic(entry.letter) ? "vue" : "passée") : `${entry.seconds.toFixed(1).replace(".", ",")} s`}</span>
+            <span>{entry.skipped ? "passée" : `${entry.seconds.toFixed(1).replace(".", ",")} s`}</span>
           </li>
         ))}
       </ul>
-      {skipped.some((entry) => !isDynamic(entry.letter)) && <p>Les lettres passées reviendront dans vos révisions.</p>}
+      {learned.length < results.length && <p>Les lettres passées reviendront dans vos révisions.</p>}
       <div className="actions">
         <button className="button is-yellow" onClick={onRestart}>Recommencer</button>
         {onDone && <button className="button is-ghost-light" onClick={onDone}>{doneLabel ?? "Terminer"}</button>}
@@ -139,7 +153,7 @@ export function CameraSession({ letters, memory = false, endless = false, title,
   const target = finished ? null : letters[index % letters.length];
   const dynamic = target ? isDynamic(target) : false;
   const hideModel = memory || !preferences.help;
-  const showModel = !hideModel || peek || dynamic;
+  const showModel = !hideModel || peek;
 
   const camera = useCamera(videoRef);
 
@@ -186,7 +200,7 @@ export function CameraSession({ letters, memory = false, endless = false, title,
 
   const skip = () => {
     if (busy.current) return;
-    if (!dynamic) updateProgress((progress) => recordLetter(progress, target, { success: false }));
+    updateProgress((progress) => recordLetter(progress, target, { success: false }));
     advance({ letter: target, seconds: 0, skipped: true });
   };
 
@@ -208,7 +222,10 @@ export function CameraSession({ letters, memory = false, endless = false, title,
     window.setTimeout(begin, 0);
   };
 
-  const coach = useSteady(message({ result, target, celebrating, hidden: !showModel }));
+  // Au changement de lettre, le dernier resultat parle encore de la precedente.
+  const motion = !dynamic ? null : result.motion?.letter === target ? { ...result.motion, tip: result.motion.tip ?? result.coach?.tip } : { step: 0 };
+  // Un geste va vite : ses etapes s'affichent presque aussitot.
+  const coach = useSteady(message({ result, target, motion, celebrating, hidden: !showModel }), dynamic ? 90 : 350);
 
   if (finished) return <Summary results={results} title={title} onRestart={restart} onDone={onDone} doneLabel={doneLabel} />;
 
@@ -255,13 +272,14 @@ export function CameraSession({ letters, memory = false, endless = false, title,
           </div>
           {live && (
             <div className={`stage-coach ${coach.tone ? `is-${coach.tone}` : ""}`}>
-              <div className="hold" style={{ "--hold": celebrating ? 1 : result.hold }}>
+              <div className={`hold ${dynamic && result.hold > 0 ? "is-moving" : ""}`} style={{ "--hold": celebrating ? 1 : result.hold }}>
                 <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle cx="32" cy="32" r="28" pathLength="1" /></svg>
                 {celebrating ? <Check weight="bold" aria-hidden="true" /> : <span aria-hidden="true">{target}</span>}
               </div>
-              <p aria-live="polite"><strong>{modelStatus === "loading" ? "Préparation de la reconnaissance" : dynamic ? `Le ${target} est en mouvement` : coach.title}</strong>
-                <span>{modelStatus === "loading" ? "Quelques secondes la première fois." : dynamic ? "Imitez la main, puis passez à la suivante." : coach.detail}</span></p>
+              <p aria-live="polite"><strong>{modelStatus === "loading" ? "Préparation de la reconnaissance" : coach.title}</strong>
+                <span>{modelStatus === "loading" ? "Quelques secondes la première fois." : coach.detail}</span></p>
               {result.hand && result.coach && !dynamic && <FingerCheck fingers={result.coach.fingers} />}
+              {dynamic && modelStatus === "ready" && <StepCheck letter={target} step={motion.step} done={celebrating} />}
             </div>
           )}
         </div>
@@ -276,10 +294,8 @@ export function CameraSession({ letters, memory = false, endless = false, title,
             <p>{LETTERS[target].detail}</p>
           </div>
           <div className="model-actions">
-            {!dynamic && (hideModel
-              ? <button className="button is-small is-ghost-light" onClick={() => setPeek(!peek)}>{peek ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}{peek ? "Cacher le modèle" : "Voir le modèle"}</button>
-              : null)}
-            <button className="button is-small is-ghost-light" onClick={endless ? () => jump(index + 1) : skip}><SkipForward aria-hidden="true" />{dynamic ? "Lettre suivante" : "Passer"}</button>
+            {hideModel && <button className="button is-small is-ghost-light" onClick={() => setPeek(!peek)}>{peek ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}{peek ? "Cacher le modèle" : "Voir le modèle"}</button>}
+            <button className="button is-small is-ghost-light" onClick={endless ? () => jump(index + 1) : skip}><SkipForward aria-hidden="true" />Passer</button>
           </div>
           {result.signing && result.signing !== preferences.hand && (
             <p className="hand-hint">Vous signez de la main {result.signing}&nbsp;?
