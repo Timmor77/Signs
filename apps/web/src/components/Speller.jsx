@@ -20,7 +20,8 @@ export function useSpelling(letters, { pace = 1050, playing = true } = {}) {
   return [current, setIndex];
 }
 
-export function Speller({ letters, className = "", secret = false }) {
+// `poster` : la lettre signee s'affiche en geant derriere la main.
+export function Speller({ letters, className = "", secret = false, poster = false }) {
   const [playing, setPlaying] = useState(true);
   const [index, setIndex] = useSpelling(letters, { playing });
   const resume = useRef(0);
@@ -32,8 +33,9 @@ export function Speller({ letters, className = "", secret = false }) {
     resume.current = window.setTimeout(() => setPlaying(true), 3500);
   };
   return (
-    <div className={`speller ${className}`}>
-      <Hand sign={letters[index]} lift={0.05} label={secret ? `Lettre ${index + 1} du mot` : undefined} />
+    <div className={`speller ${poster ? "is-poster" : ""} ${className}`}>
+      {poster && <span key={`${index}${letters[index]}`} className={`speller-letter ${letters[index] === "Q" ? "is-q" : ""}`} aria-hidden="true">{letters[index]}</span>}
+      <Hand sign={letters[index]} lift={poster ? 0.07 : 0.05} aside={poster ? 0.15 : 0} label={secret ? `Lettre ${index + 1} du mot` : undefined} />
       <div className="speller-word">
         {letters.map((letter, i) => (
           <button key={i} className={i === index ? "is-now" : ""} onClick={() => choose(i)} aria-label={secret ? `Revoir la lettre ${i + 1}` : `Montrer la lettre ${letter}`} aria-pressed={i === index}>

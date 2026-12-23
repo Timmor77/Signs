@@ -20,7 +20,7 @@ const poseOf = (sign) => LETTER_POSES[sign] ?? NUMBER_POSES[sign] ?? REST;
 // --- Cadrage ---
 
 // Main flottante, manche courte comprise : rien n'est coupe par le cadre.
-const FLOATING = { center: [-0.2, 0.63], pivot: [0, 0.9, 0.05], span: 3.14 };
+const FLOATING = { center: [-0.2, 0.63], pivot: [0, 0.9, 0.05], span: 3.14, reach: 1.2 };
 
 // Longueur de bras qui reste dans le cadre.
 const CUFF = 0.55;
@@ -48,7 +48,8 @@ function framingOf(sign, moving) {
     const [, rise] = rotate(pose.turn, pose.wrist);
     const center = [middle(x), middle(y) + 0.05 + 0.14 * Math.max(0, -rise)];
     const span = Math.min(3.6, Math.max(2.62, y[1] - y[0] + 0.46, x[1] - x[0] + 0.34));
-    framings.set(key, { center, pivot: [center[0], center[1], middle(z)], span });
+    // `reach` : place que prend la main de part et d'autre du centre.
+    framings.set(key, { center, pivot: [center[0], center[1], middle(z)], span, reach: (x[1] - x[0]) / 2 + 0.17 });
   }
   return framings.get(key);
 }
@@ -57,6 +58,7 @@ const mixFraming = (a, b, t) => ({
   center: a.center.map((v, i) => lerp(v, b.center[i], t)),
   pivot: a.pivot.map((v, i) => lerp(v, b.pivot[i], t)),
   span: lerp(a.span, b.span, t),
+  reach: lerp(a.reach, b.reach, t),
 });
 
 // --- Lettres en mouvement ---
@@ -139,10 +141,12 @@ function outOfTime(now) {
 // - `label` : ce que lit un lecteur d'ecran ; vide, la main est decorative ;
 // - `turnable` : on peut la faire tourner a la souris, au doigt ou au clavier ;
 // - `lift` : remonte la main (part de la hauteur), pour poser du texte dessous ;
+// - `aside` : la decale vers la droite (part de la hauteur), sans la faire sortir
+//   du cadre ;
 // - `moving` : anime les lettres en mouvement ;
 // - `floating` : manche courte et finie, pour une main loin du bord d'un panneau ;
 // - `applause` : la main ouverte pivote, comme on applaudit en LSF.
-export function Hand({ sign, label, turnable = false, lift = 0, moving = true, applause = false, floating = applause, flip = false, className = "" }) {
+export function Hand({ sign, label, turnable = false, lift = 0, aside = 0, moving = true, applause = false, floating = applause, flip = false, className = "" }) {
   const canvasRef = useRef(null);
   const { preferences } = useStore();
   const mirrored = (preferences.hand === "gauche") !== flip;
@@ -212,8 +216,10 @@ export function Hand({ sign, label, turnable = false, lift = 0, moving = true, a
       }
 
       const view = euler(yaw, pitch);
-      const { pivot, span } = framing;
-      const center = [framing.center[0], framing.center[1] - lift * span];
+      const { pivot, span, reach } = framing;
+      const room = Math.max(0, (span * width) / Math.min(width, height) / 2 - reach);
+      const slide = Math.min(aside * span, room) * (mirrored ? -1 : 1);
+      const center = [framing.center[0] - slide, framing.center[1] - lift * span];
       context.clearRect(0, 0, width, height);
       if (motion) {
         const scale = Math.min(width, height) / span;
@@ -245,7 +251,7 @@ export function Hand({ sign, label, turnable = false, lift = 0, moving = true, a
       cancelAnimationFrame(s.frame);
       s.frame = 0;
     };
-  }, [mirrored, moving, applause, floating, lift]);
+  }, [mirrored, moving, applause, floating, lift, aside]);
 
   useEffect(() => {
     const s = scene.current;
@@ -309,10 +315,12 @@ export function Hand({ sign, label, turnable = false, lift = 0, moving = true, a
   );
 }
 
+// Paumes de face, les pouces se regardent, qu'on soit droitier ou gaucher.
 export function Applause() {
+  const rightHanded = useStore().preferences.hand !== "gauche";
   return (
     <div className="applause" role="img" aria-label="Applaudissements en langue des signes : deux mains ouvertes qui pivotent">
-      <Hand applause label="" /><Hand applause flip label="" />
+      <Hand applause flip={rightHanded} label="" /><Hand applause flip={!rightHanded} label="" />
     </div>
   );
 }

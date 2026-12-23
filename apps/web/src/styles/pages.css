@@ -28,9 +28,17 @@
   .hero form .button { min-height: 60px; }
   /* Les angles du bord sont coupes par .hero : arrondis deux fois, ils laisseraient un lisere bleu. */
   .hero-hand { min-height: 480px; background: var(--turquoise); border-radius: 44px 0 0 44px; }
-  .hero-hand .speller-word button { background: #84d8d3; color: var(--ink); }
-  .hero-hand .speller-word button:hover { background: #b6ebe7; }
-  .hero-hand .speller-word button.is-now { background: var(--night-deep); color: var(--white); }
+  /* L'affiche : la lettre en geant, la main devant, et son ombre sur le mur. */
+  .hero-hand { container-type: size; }
+  .hero-hand .speller-letter { position: absolute; left: 5cqw; bottom: 96px; color: var(--night); font-size: min(1.42 * (100cqh - 146px), 94cqw); font-weight: 800; letter-spacing: -.05em; line-height: .72; animation: poster-in .42s cubic-bezier(.2, .9, .3, 1.15); }
+  /* La queue du Q descend loin sous la ligne. */
+  .hero-hand .speller-letter.is-q { bottom: 152px; font-size: min(1.2 * (100cqh - 176px), 84cqw); }
+  .hero-hand .hand { filter: drop-shadow(18px 22px 14px rgb(16 31 87 / .34)); }
+  .hero-hand .speller-word { inset: auto auto 22px 50%; width: max-content; max-width: calc(100% - 24px); padding: 6px; gap: 2px; border-radius: 32px; background: var(--night-deep); transform: translateX(-50%); }
+  .hero-hand .speller-word button { background: transparent; color: var(--white); }
+  .hero-hand .speller-word button:hover { background: #3d56a5; }
+  .hero-hand .speller-word button.is-now { background: var(--yellow); color: var(--ink); }
+  @keyframes poster-in { from { transform: translateY(7%) scale(.94); opacity: 0; } }
 
   .resume { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 12px; width: min(calc(100% - 24px), 1560px); margin: 12px auto 0; }
   .resume a { display: grid; align-content: start; gap: 6px; padding: clamp(24px, 3vw, 40px) clamp(24px, 5vw, 80px); border-radius: 44px; text-decoration: none; transition: background-color .18s; }

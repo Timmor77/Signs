@@ -28,7 +28,7 @@ export function Home({ lessons }) {
             <button className="button is-yellow">Le signer à la caméra</button>
           </form>
         </div>
-        <Speller letters={letters} className="hero-hand" />
+        <Speller letters={letters} className="hero-hand" poster />
       </section>
 
       <section className="resume" aria-label="Votre progression">
