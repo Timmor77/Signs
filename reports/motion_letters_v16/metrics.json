@@ -1,0 +1,128 @@
+{
+  "session_001": {
+    "takes": 7,
+    "found": {
+      "30 images/s": 7,
+      "15 images/s": 7,
+      "10 images/s": 7,
+      "geste 2x plus lent": 7,
+      "geste 1,5x plus rapide": 7,
+      "main gauche (J, P)": 5
+    },
+    "checks": 75,
+    "false_alarms": 0,
+    "details": {
+      "J": {
+        "takes": 3,
+        "30 images/s": 3,
+        "15 images/s": 3,
+        "10 images/s": 3,
+        "geste 2x plus lent": 3,
+        "geste 1,5x plus rapide": 3,
+        "main gauche (J, P)": 3
+      },
+      "P": {
+        "takes": 2,
+        "30 images/s": 2,
+        "15 images/s": 2,
+        "10 images/s": 2,
+        "geste 2x plus lent": 2,
+        "geste 1,5x plus rapide": 2,
+        "main gauche (J, P)": 2
+      },
+      "Z": {
+        "takes": 2,
+        "30 images/s": 2,
+        "15 images/s": 2,
+        "10 images/s": 2,
+        "geste 2x plus lent": 2,
+        "geste 1,5x plus rapide": 2
+      }
+    },
+    "minutes": 4.1
+  },
+  "session_002_outdoor": {
+    "takes": 9,
+    "found": {
+      "30 images/s": 9,
+      "15 images/s": 9,
+      "10 images/s": 9,
+      "geste 2x plus lent": 9,
+      "geste 1,5x plus rapide": 9,
+      "main gauche (J, P)": 6
+    },
+    "checks": 75,
+    "false_alarms": 0,
+    "details": {
+      "J": {
+        "takes": 3,
+        "30 images/s": 3,
+        "15 images/s": 3,
+        "10 images/s": 3,
+        "geste 2x plus lent": 3,
+        "geste 1,5x plus rapide": 3,
+        "main gauche (J, P)": 3
+      },
+      "P": {
+        "takes": 3,
+        "30 images/s": 3,
+        "15 images/s": 3,
+        "10 images/s": 3,
+        "geste 2x plus lent": 3,
+        "geste 1,5x plus rapide": 3,
+        "main gauche (J, P)": 3
+      },
+      "Z": {
+        "takes": 3,
+        "30 images/s": 3,
+        "15 images/s": 3,
+        "10 images/s": 3,
+        "geste 2x plus lent": 3,
+        "geste 1,5x plus rapide": 3
+      }
+    },
+    "minutes": 5.6
+  },
+  "session_003_signer_b": {
+    "takes": 9,
+    "found": {
+      "30 images/s": 9,
+      "15 images/s": 9,
+      "10 images/s": 9,
+      "geste 2x plus lent": 9,
+      "geste 1,5x plus rapide": 9,
+      "main gauche (J, P)": 6
+    },
+    "checks": 75,
+    "false_alarms": 0,
+    "details": {
+      "J": {
+        "takes": 3,
+        "30 images/s": 3,
+        "15 images/s": 3,
+        "10 images/s": 3,
+        "geste 2x plus lent": 3,
+        "geste 1,5x plus rapide": 3,
+        "main gauche (J, P)": 3
+      },
+      "P": {
+        "takes": 3,
+        "30 images/s": 3,
+        "15 images/s": 3,
+        "10 images/s": 3,
+        "geste 2x plus lent": 3,
+        "geste 1,5x plus rapide": 3,
+        "main gauche (J, P)": 3
+      },
+      "Z": {
+        "takes": 3,
+        "30 images/s": 3,
+        "15 images/s": 3,
+        "10 images/s": 3,
+        "geste 2x plus lent": 3,
+        "geste 1,5x plus rapide": 3
+      }
+    },
+    "minutes": 2.1
+  }
+}

@@ -102,9 +102,10 @@ test("J releve l'auriculaire, P bascule vers le sol, Z trace trois traits", () =
   assert.ok(d[0] > c[0] && Math.abs(d[1] - c[1]) < 0.05, "Z, trait du bas");
 });
 
-test("l'avant-bras reste presque immobile pendant le P", () => {
+test("le P part d'un K dresse et l'avant-bras s'abaisse, sans demi-tour", () => {
+  assert.deepEqual(handJoints(motion("P", 0)), handJoints(LETTER_POSES.K));
   const arm = (at) => { const pose = motion("P", at); return rotate(pose.turn, pose.wrist); };
-  assert.ok(norm(sub(arm(0), arm(1))) < 0.2);
+  assert.ok(arm(0)[1] < -0.9 && norm(sub(arm(0), arm(1))) < 1.6);
 });
 
 test("les transitions evitent que les doigts se traversent", () => {

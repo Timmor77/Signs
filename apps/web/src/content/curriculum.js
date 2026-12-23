@@ -26,12 +26,17 @@ const findSign = (letter) => ({ type: "quiz", kind: "trouver", letter, options: 
 const HOLD_EACH = { fr: "Formez chaque lettre devant la caméra. Tenez la pose un instant pour la valider.", en: "Form each letter in front of the camera. Hold it for a moment to validate it." };
 const WHICH_WORD = { fr: "Quel mot est épelé ?", en: "Which word is being spelled?" };
 
+function howToPractice(letters) {
+  const letter = letters.find(isDynamic);
+  return letter ? { fr: `${HOLD_EACH.fr} Pour le ${letter}, faites le geste en entier.`, en: `${HOLD_EACH.en} For ${letter}, make the whole movement.` } : HOLD_EACH;
+}
+
 function alphabetLesson(letters, { title, body, compare = [], quiz }) {
   return [
     { type: "read", title, body, spell: letters.join("") },
     ...letters.map((letter) => ({ type: "letter", letter })),
     ...compare.map((group) => ({ type: "compare", ...group })),
-    { type: "practice", letters: letters.filter((letter) => !isDynamic(letter)), title: { fr: "À vous de signer", en: "Your turn to sign" }, body: HOLD_EACH },
+    { type: "practice", letters, title: { fr: "À vous de signer", en: "Your turn to sign" }, body: howToPractice(letters) },
     ...quiz,
   ];
 }
@@ -153,7 +158,7 @@ export const LESSON_CONTENT = bilingual({
       spell: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
       body: [
         { fr: "Sur les 26 lettres, 23 sont immobiles : on tient la forme un instant.", en: "Of the 26 letters, 23 are still: you hold the shape for a moment." },
-        { fr: "J, P et Z demandent un mouvement. Vous les verrez animées, mais la caméra ne sait pas encore les vérifier.", en: "J, P and Z need a movement. You will see them animated, but the camera cannot check them yet." },
+        { fr: "J, P et Z demandent un mouvement. La main 3D vous montre le geste, et la caméra le suit étape par étape.", en: "J, P and Z are made with a movement. The 3D hand shows it to you, and the camera follows it step by step." },
       ],
     },
     {

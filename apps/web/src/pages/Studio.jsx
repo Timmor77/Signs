@@ -1,15 +1,14 @@
 import { useMemo, useState } from "react";
 import { CameraSession } from "../components/CameraSession.jsx";
-import { STATIC_ORDER } from "../content/letters.js";
 import { dueLetters, letterLevel, toLetters } from "../progress.js";
-import { isDynamic } from "../recognition/staticAlphabet.js";
+import { ALPHABET } from "../recognition/staticAlphabet.js";
 import { href, navigate } from "../router.js";
 import { getState, updatePreferences, useStore, useTexts } from "../store.js";
 
 // Serie de revision : d'abord ce qui est du, puis les lettres les moins sures.
 function revisionLetters(progress) {
-  const due = dueLetters(progress).filter((letter) => !isDynamic(letter));
-  const seen = STATIC_ORDER.filter((letter) => letterLevel(progress, letter) === "en-cours" && !due.includes(letter));
+  const due = dueLetters(progress);
+  const seen = ALPHABET.filter((letter) => letterLevel(progress, letter) === "en-cours" && !due.includes(letter));
   const picked = [...due, ...seen].slice(0, 10);
   return picked.length ? picked : ["L", "V", "Y", "B", "I"];
 }
@@ -26,8 +25,8 @@ export function Studio({ mode, value }) {
     if (spelled.length) return { kind: "mot", letters: spelled };
     if (mode === "revision") return { kind: "revision", letters: revisionLetters(getState().progress) };
     const letter = mode?.toUpperCase();
-    const start = Math.max(0, STATIC_ORDER.indexOf(letter));
-    return { kind: "libre", letters: [...STATIC_ORDER.slice(start), ...STATIC_ORDER.slice(0, start)] };
+    const start = Math.max(0, ALPHABET.indexOf(letter));
+    return { kind: "libre", letters: [...ALPHABET.slice(start), ...ALPHABET.slice(0, start)] };
   }, [mode, value]);
   const spelled = plan.letters.join("");
   const headings = { mot: t.word(spelled), revision: t.review, libre: t.free };

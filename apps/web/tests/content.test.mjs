@@ -6,6 +6,7 @@ import { LESSON_CONTENT } from "../src/content/curriculum.js";
 import { LETTERS, LOOKALIKES, NUMBERS, STATIC_ORDER, photoCaption, similarLetters } from "../src/content/letters.js";
 import { LETTER_POSES, NUMBER_POSES } from "../src/hand/poses.js";
 import { toLetters } from "../src/progress.js";
+import { MOTION_STEPS } from "../src/recognition/motion.js";
 import { STATIC_LABELS, isDynamic } from "../src/recognition/staticAlphabet.js";
 import { parseHash } from "../src/router.js";
 
@@ -59,8 +60,8 @@ test("chaque quiz a une seule bonne reponse", () => {
 });
 
 test("la camera ne demande jamais une lettre qu'elle ne sait pas lire", () => {
-  for (const step of steps.filter((item) => item.type === "practice")) assert.ok(step.letters.length && step.letters.every((letter) => STATIC_LABELS.includes(letter)), step.where);
-  for (const step of steps.filter((item) => item.type === "words")) assert.ok(step.words.every(({ word }) => toLetters(word).join("") === word && !toLetters(word).some(isDynamic)), step.where);
+  for (const step of steps.filter((item) => item.type === "practice")) assert.ok(step.letters.length && step.letters.every((letter) => STATIC_LABELS.includes(letter) || MOTION_STEPS.fr[letter]), step.where);
+  for (const step of steps.filter((item) => item.type === "words")) assert.ok(step.words.every(({ word }) => toLetters(word).join("") === word), step.where);
   for (const pair of LOOKALIKES.fr) assert.ok(pair.letters.every((letter) => letters.includes(letter)));
 });
 

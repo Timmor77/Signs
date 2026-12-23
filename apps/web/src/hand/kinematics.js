@@ -129,11 +129,13 @@ const opposite = (q) => [-q[0], -q[1], -q[2], q[3]];
 
 // Une lettre en mouvement a l'etape `at` (0 : depart, 1 : etape suivante...).
 // La main tourne autour du poignet ; l'avant-bras ne suit que la part `arm`.
-export function motionPose(pose, steps, arm, at) {
+// Une etape peut partir d'une autre forme de main (`pose`) : le P nait d'un K.
+export function motionPose(base, steps, arm, at) {
   const index = Math.min(steps.length - 2, Math.floor(at));
   const t = at - index;
   const from = steps[index];
   const to = steps[index + 1];
+  const pose = from.pose || to.pose ? mixPoses(from.pose ?? base, to.pose ?? base, t) : base;
   const roll = lerp(from.roll ?? 0, to.roll ?? 0, t);
   const moved = { ...pose, shift: add(pose.shift, lerpArray(from.shift ?? [0, 0, 0], to.shift ?? [0, 0, 0], t)) };
   if (!roll) return moved;

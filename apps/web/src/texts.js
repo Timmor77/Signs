@@ -111,7 +111,6 @@ export const TEXTS = bilingual({
     previous: { fr: (letter) => `Lettre précédente, ${letter}`, en: (letter) => `Previous letter, ${letter}` },
     next: { fr: (letter) => `Lettre suivante, ${letter}`, en: (letter) => `Next letter, ${letter}` },
     all: { fr: "Tout l’alphabet", en: "Full alphabet" },
-    moving: { fr: "C’est une lettre en mouvement. La caméra ne sait pas encore la vérifier.", en: "This letter moves. The camera cannot check it yet." },
     sign: { fr: (letter) => `Signer le ${letter} à la caméra`, en: (letter) => `Sign ${letter} on camera` },
     photo: { fr: (letter) => `Photo de la lettre ${letter} en LSF`, en: (letter) => `Photo of the letter ${letter} in LSF` },
   },
@@ -142,13 +141,12 @@ export const TEXTS = bilingual({
     reload: { fr: "Recharger", en: "Reload" },
     loading: { fr: "Préparation de la reconnaissance", en: "Getting recognition ready" },
     loadingDetail: { fr: "Quelques secondes la première fois.", en: "This takes a few seconds the first time." },
-    moving: { fr: (letter) => `Le ${letter} est en mouvement`, en: (letter) => `${letter} is a moving letter` },
-    movingDetail: { fr: "Imitez la main, puis passez à la suivante.", en: "Copy the hand, then go on to the next letter." },
+    // Etapes d'une lettre en mouvement : src/recognition/motion.js.
+    gestureDone: { fr: "Geste terminé", en: "Movement complete" },
     model: { fr: "Lettre à signer", en: "Letter to sign" },
     hideModel: { fr: "Cacher le modèle", en: "Hide the model" },
     seeModel: { fr: "Voir le modèle", en: "See the model" },
     showModel: { fr: "Montrer le modèle", en: "Show the model" },
-    nextLetter: { fr: "Lettre suivante", en: "Next letter" },
     skip: { fr: "Passer", en: "Skip" },
     otherHand: {
       droite: { fr: "Vous signez de la main droite\u00a0?", en: "Signing with your right hand?" },
@@ -175,7 +173,6 @@ export const TEXTS = bilingual({
 
     summary: { fr: (count) => (count > 1 ? `${count} lettres validées` : count ? "Lettre validée" : "Série terminée"), en: (count) => (count > 1 ? `${count} letters validated` : count ? "Letter validated" : "Round finished") },
     spelled: { fr: (word) => `${word}, épelé en entier`, en: (word) => `${word}, spelled in full` },
-    seen: { fr: "vue", en: "seen" },
     skipped: { fr: "passée", en: "skipped" },
     seconds: { fr: (value) => `${value.toFixed(1).replace(".", ",")}\u00a0s`, en: (value) => `${value.toFixed(1)}\u00a0s` },
     comeBack: { fr: "Les lettres passées reviendront dans vos révisions.", en: "Skipped letters will come back in your reviews." },
@@ -220,7 +217,7 @@ export const TEXTS = bilingual({
     carryOn: { fr: "Continuer la leçon", en: "Continue the lesson" },
     in3d: { fr: "Voir en 3D", en: "See in 3D" },
     asPhoto: { fr: "Voir la photo", en: "See the photo" },
-    moving: { fr: "La caméra ne sait pas encore vérifier cette lettre. Entraînez-vous en suivant la main.", en: "The camera cannot check this letter yet. Practise by following the hand." },
+    moving: { fr: "Cette lettre se fait en mouvement. La main rejoue le geste en boucle\u00a0: suivez-la.", en: "This letter is made with a movement. The hand repeats it in a loop: follow along." },
     number: { fr: (number) => `Chiffre ${number}`, en: (number) => `Number ${number}` },
     letters: { fr: (count) => plural(count, "lettre", "lettres"), en: (count) => englishPlural(count, "letter") },
     name: { fr: "Votre prénom", en: "Your first name" },
@@ -318,7 +315,7 @@ export const TEXTS = bilingual({
     howTitle: { fr: "Comment la caméra lit votre main", en: "How the camera reads your hand" },
     how: [
       { title: { fr: "Repérer", en: "Locate" }, text: { fr: "MediaPipe place 21 points sur les articulations de la main, image par image.", en: "MediaPipe places 21 points on the joints of your hand, frame by frame." } },
-      { title: { fr: "Lire", en: "Read" }, text: { fr: "Un petit réseau de neurones de 147 Ko compare la forme de ces points aux 23 lettres immobiles.", en: "A small 147 KB neural network compares the shape of those points with the 23 still letters." } },
+      { title: { fr: "Lire", en: "Read" }, text: { fr: "Un petit réseau de neurones de 147 Ko compare la forme de ces points aux 23 lettres immobiles. Pour J, P et Z, l’application suit le geste lui-même.", en: "A small 147 KB neural network compares the shape of those points with the 23 still letters. For J, P and Z, the app follows the movement itself." } },
       { title: { fr: "Expliquer", en: "Explain" }, text: { fr: "Si la lettre n’est pas la bonne, chaque doigt est comparé à la pose attendue pour vous dire lequel corriger.", en: "If the letter is wrong, each finger is compared with the expected pose to tell you which one to correct." } },
     ],
     local: { fr: "Tout s’exécute sur votre appareil. Aucune image n’est envoyée, enregistrée ou utilisée pour l’entraînement.", en: "Everything runs on your device. No image is sent, recorded or used for training." },
@@ -327,10 +324,10 @@ export const TEXTS = bilingual({
     accuracy: [
       { fr: "Le modèle a appris sur les mains de deux personnes. Retirées à tour de rôle de l’entraînement, elles donnent une estimation de ", en: "The model learned from two people’s hands. Leaving each of them out of training in turn gives an estimate of " },
       { fr: "90,2\u00a0% de lettres justes", en: "90.2% of letters read correctly" },
-      { fr: " sur une main inconnue. C’est une estimation sur peu de monde, pas une garantie.", en: " on an unknown hand. This is an estimate from very few people, not a guarantee." },
+      { fr: " sur une main inconnue, pour les 23 lettres immobiles. C’est une estimation sur peu de monde, pas une garantie.", en: " on an unknown hand, for the 23 still letters. This is an estimate from very few people, not a guarantee." },
     ],
     confusions: { fr: "Les hésitations les plus fréquentes\u00a0: R et U, F et T. Si la caméra se trompe alors que votre main ressemble au modèle, fiez-vous au modèle.", en: "It hesitates most often between R and U, and between F and T. If the camera gets it wrong while your hand looks like the model, trust the model." },
-    scope: { fr: "J, P et Z demandent un mouvement que la caméra ne vérifie pas encore. Et l’alphabet n’est qu’une petite partie de la LSF\u00a0: pour aller plus loin, rien ne remplace un cours avec une personne sourde.", en: "J, P and Z need a movement the camera does not check yet. And the alphabet is only a small part of LSF: to go further, nothing replaces a class with a deaf teacher." },
+    scope: { fr: "L’alphabet n’est qu’une petite partie de la LSF\u00a0: pour aller plus loin, rien ne remplace un cours avec une personne sourde.", en: "The alphabet is only a small part of LSF: to go further, nothing replaces a class with a deaf teacher." },
     creditsTitle: { fr: "Crédits", en: "Credits" },
     credits: [
       { title: { fr: "Photos de l’alphabet", en: "Alphabet photos" }, text: { fr: "Clairette, Wikimedia Commons, CC BY-SA. Elles ont servi de référence aux mains 3D.", en: "Clairette, Wikimedia Commons, CC BY-SA. They were the reference for the 3D hands." } },

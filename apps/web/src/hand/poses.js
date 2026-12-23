@@ -137,11 +137,12 @@ export const NUMBER_POSES = {
 };
 
 // J, P et Z sont des lettres en mouvement. Chaque etape modifie la pose de
-// base : rotation supplementaire dans l'image (degres) et decalage. Sens des
-// fleches des photos : le J releve l'auriculaire, le P bascule vers le sol.
+// base : rotation supplementaire dans l'image (degres), decalage, ou autre forme
+// de depart. Sens des fleches des photos : le J releve l'auriculaire, le P est un
+// K dresse qui bascule vers le sol, comme sur toutes les prises filmees.
 export const MOTIONS = {
   J: [{ roll: 0 }, { roll: 62 }],
-  P: [{ roll: 58 }, { roll: 0 }],
+  P: [{ pose: LETTER_POSES.K }, {}],
   Z: [{ shift: [-0.42, 0.34, 0] }, { shift: [0.42, 0.34, 0] }, { shift: [-0.42, -0.34, 0] }, { shift: [0.42, -0.34, 0] }],
 };
 // - arm : la part de la rotation que suit l'avant-bras, le reste vient du poignet ;
@@ -149,6 +150,6 @@ export const MOTIONS = {
 // - stroke : duree d'un trait, en millisecondes.
 export const MOTION_DETAILS = {
   J: { arm: 0.5, tip: 20, stroke: 820 },
-  P: { arm: 0.12, tip: 8, stroke: 760 },
+  P: { arm: 0, tip: 8, stroke: 760 },
   Z: { arm: 1, tip: 8, stroke: 430 },
 };

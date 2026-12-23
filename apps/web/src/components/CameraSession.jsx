@@ -4,6 +4,7 @@ import { LETTERS } from "../content/letters.js";
 import { Applause, Hand } from "../hand/Hand.jsx";
 import { addPractice, recordLetter } from "../progress.js";
 import { coachLetter } from "../recognition/coach.js";
+import { MOTION_START, MOTION_STEPS, MOTION_TIPS } from "../recognition/motion.js";
 import { isDynamic } from "../recognition/staticAlphabet.js";
 import { useRecognition } from "../recognition/useRecognition.js";
 import { updatePreferences, updateProgress, useStore, useTexts } from "../store.js";
@@ -66,6 +67,18 @@ function FingerCheck({ fingers }) {
   );
 }
 
+// Les etapes d'une lettre en mouvement : faites, en cours, a venir.
+function StepCheck({ letter, step, done }) {
+  const { language } = useStore();
+  const { session, lesson } = useTexts();
+  const steps = MOTION_STEPS[language][letter];
+  return (
+    <div className="step-check" role="img" aria-label={done ? session.gestureDone : lesson.step(step + 1, steps.length)}>
+      {steps.map(({ title }, i) => <span key={title} className={done || i < step ? "is-ok" : i === step ? "is-now" : ""} />)}
+    </div>
+  );
+}
+
 // Pendant que les doigts bougent, la lettre lue change sans cesse. Une consigne
 // n'apparait que si elle tient un instant ; une reussite s'affiche aussitot.
 function useSteady(value, delay = 350) {
@@ -79,13 +92,14 @@ function useSteady(value, delay = 350) {
   return value.tone === "ok" ? value : steady.tone === "ok" ? value : steady;
 }
 
-function message(t, { result, advice, target, celebrating, hidden }) {
+function message(t, { result, advice, target, motion, celebrating, hidden }) {
   if (celebrating) return { tone: "ok", title: t.won(target), detail: "" };
   if (!result.hand) {
     return result.lost
       ? { tone: "warn", title: t.lost, detail: t.lostDetail }
       : { tone: "", title: t.noHand, detail: t.noHandDetail };
   }
+  if (motion) return { tone: "", title: motion.title, detail: motion.tip ?? advice?.tip ?? motion.detail };
   if (result.matching) return { tone: "ok", title: t.right, detail: t.rightDetail };
   if (result.letter === target) return { tone: "", title: t.almost, detail: advice?.tip ?? t.almostDetail };
   return { tone: "", title: t.wrong(result.letter), detail: advice?.tip ?? (hidden ? t.wrongHidden : t.wrongDetail) };
@@ -94,7 +108,6 @@ function message(t, { result, advice, target, celebrating, hidden }) {
 function Summary({ results, title, onRestart, onDone, doneLabel }) {
   const t = useTexts().session;
   const learned = results.filter((entry) => !entry.skipped);
-  const skipped = results.filter((entry) => entry.skipped);
   return (
     <section className="session-summary" aria-labelledby="summary-title">
       <Applause />
@@ -103,11 +116,11 @@ function Summary({ results, title, onRestart, onDone, doneLabel }) {
         {results.map((entry, i) => (
           <li key={i} className={entry.skipped ? "is-skipped" : ""}>
             <strong>{entry.letter}</strong>
-            <span>{!entry.skipped ? t.seconds(entry.seconds) : isDynamic(entry.letter) ? t.seen : t.skipped}</span>
+            <span>{entry.skipped ? t.skipped : t.seconds(entry.seconds)}</span>
           </li>
         ))}
       </ul>
-      {skipped.some((entry) => !isDynamic(entry.letter)) && <p>{t.comeBack}</p>}
+      {learned.length < results.length && <p>{t.comeBack}</p>}
       <div className="actions">
         <button className="button is-yellow" onClick={onRestart}>{t.again}</button>
         {onDone && <button className="button is-ghost-light" onClick={onDone}>{doneLabel ?? t.finish}</button>}
@@ -138,7 +151,7 @@ export function CameraSession({ letters, memory = false, endless = false, title,
   const target = finished ? null : letters[index % letters.length];
   const dynamic = target ? isDynamic(target) : false;
   const hideModel = memory || !preferences.help;
-  const showModel = !hideModel || peek || dynamic;
+  const showModel = !hideModel || peek;
 
   const camera = useCamera(videoRef);
 
@@ -185,7 +198,7 @@ export function CameraSession({ letters, memory = false, endless = false, title,
 
   const skip = () => {
     if (busy.current) return;
-    if (!dynamic) updateProgress((progress) => recordLetter(progress, target, { success: false }));
+    updateProgress((progress) => recordLetter(progress, target, { success: false }));
     advance({ letter: target, seconds: 0, skipped: true });
   };
 
@@ -207,8 +220,16 @@ export function CameraSession({ letters, memory = false, endless = false, title,
     window.setTimeout(begin, 0);
   };
 
-  const advice = coachLetter(target, result.measure, result.letter, language);
-  const coach = useSteady(message(t, { result, advice, target, celebrating, hidden: !showModel }));
+  // Au changement de lettre, le dernier resultat parle encore de la precedente.
+  const gesture = result.motion?.letter === target ? result.motion : { step: 0 };
+  const motion = dynamic ? { step: gesture.step, ...MOTION_STEPS[language][target][gesture.step], tip: gesture.reversed ? MOTION_TIPS[language].reversed : null } : null;
+  // Un geste part d'une lettre fixe : le coach corrige d'abord cette pose. Pour le
+  // Z, la lettre lue n'importe pas, seuls comptent les doigts.
+  const advice = !dynamic
+    ? coachLetter(target, result.measure, result.letter, language)
+    : result.motion?.letter === target ? coachLetter(MOTION_START[target], result.measure, target === "Z" ? null : result.letter, language) : null;
+  // Un geste va vite : ses etapes s'affichent presque aussitot.
+  const coach = useSteady(message(t, { result, advice, target, motion, celebrating, hidden: !showModel }), dynamic ? 90 : 350);
 
   if (finished) return <Summary results={results} title={title} onRestart={restart} onDone={onDone} doneLabel={doneLabel} />;
 
@@ -255,13 +276,14 @@ export function CameraSession({ letters, memory = false, endless = false, title,
           </div>
           {live && (
             <div className={`stage-coach ${coach.tone ? `is-${coach.tone}` : ""}`}>
-              <div className="hold" style={{ "--hold": celebrating ? 1 : result.hold }}>
+              <div className={`hold ${dynamic && result.hold > 0 ? "is-moving" : ""}`} style={{ "--hold": celebrating ? 1 : result.hold }}>
                 <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle cx="32" cy="32" r="28" pathLength="1" /></svg>
                 {celebrating ? <Check weight="bold" aria-hidden="true" /> : <span aria-hidden="true">{target}</span>}
               </div>
-              <p aria-live="polite"><strong>{modelStatus === "loading" ? t.loading : dynamic ? t.moving(target) : coach.title}</strong>
-                <span>{modelStatus === "loading" ? t.loadingDetail : dynamic ? t.movingDetail : coach.detail}</span></p>
+              <p aria-live="polite"><strong>{modelStatus === "loading" ? t.loading : coach.title}</strong>
+                <span>{modelStatus === "loading" ? t.loadingDetail : coach.detail}</span></p>
               {result.hand && advice && !dynamic && <FingerCheck fingers={advice.fingers} />}
+              {dynamic && modelStatus === "ready" && <StepCheck letter={target} step={motion.step} done={celebrating} />}
             </div>
           )}
         </div>
@@ -276,10 +298,8 @@ export function CameraSession({ letters, memory = false, endless = false, title,
             <p>{LETTERS[language][target].detail}</p>
           </div>
           <div className="model-actions">
-            {!dynamic && (hideModel
-              ? <button className="button is-small is-ghost-light" onClick={() => setPeek(!peek)}>{peek ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}{peek ? t.hideModel : t.seeModel}</button>
-              : null)}
-            <button className="button is-small is-ghost-light" onClick={endless ? () => jump(index + 1) : skip}><SkipForward aria-hidden="true" />{dynamic ? t.nextLetter : t.skip}</button>
+            {hideModel && <button className="button is-small is-ghost-light" onClick={() => setPeek(!peek)}>{peek ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}{peek ? t.hideModel : t.seeModel}</button>}
+            <button className="button is-small is-ghost-light" onClick={endless ? () => jump(index + 1) : skip}><SkipForward aria-hidden="true" />{t.skip}</button>
           </div>
           {result.signing && result.signing !== preferences.hand && (
             <p className="hand-hint">{t.otherHand[result.signing]}

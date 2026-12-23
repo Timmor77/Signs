@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ALPHABET, isDynamic } from "../recognition/staticAlphabet.js";
+import { ALPHABET } from "../recognition/staticAlphabet.js";
 import { addDays, dayKey, dueLetters, letterLevel, practiceSeconds, streak } from "../progress.js";
 import { href } from "../router.js";
 import { resetProgress, updatePreferences, useStore, useTexts } from "../store.js";
@@ -21,7 +21,7 @@ export function ProgressPage({ account }) {
   const { progress, preferences } = useStore();
   const t = useTexts().progress;
   const confirm = useRef(null);
-  const due = dueLetters(progress).filter((letter) => !isDynamic(letter));
+  const due = dueLetters(progress);
   const known = ALPHABET.filter((letter) => letterLevel(progress, letter) === "sue").length;
   const learning = ALPHABET.filter((letter) => letterLevel(progress, letter) === "en-cours").length;
   const total = practiceSeconds(progress);

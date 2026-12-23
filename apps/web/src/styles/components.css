@@ -65,13 +65,20 @@
   .hold > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); }
   .hold circle { fill: none; stroke: currentcolor; stroke-width: 6; opacity: .25; }
   .hold circle + circle { opacity: 1; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hold)); visibility: hidden; }
-  .stage-coach.is-ok .hold circle + circle { visibility: visible; }
+  .stage-coach.is-ok .hold circle + circle, .hold.is-moving circle + circle { visibility: visible; }
+  .hold.is-moving circle + circle { color: var(--turquoise); transition: stroke-dashoffset .1s linear; }
+  .stage-coach.is-ok .hold.is-moving circle + circle { color: inherit; }
   .finger-check { flex: none; display: flex; align-items: flex-end; gap: 5px; }
   .finger-check span { width: 12px; height: 40px; border-radius: 99px; border: 2px solid var(--yellow); }
   .finger-check span:nth-child(2) { height: 46px; }
   .finger-check span:nth-child(3) { height: 42px; }
   .finger-check span:nth-child(4) { height: 32px; }
   .finger-check span.is-ok { border-color: var(--turquoise); background: var(--turquoise); }
+  .step-check { flex: none; display: flex; gap: 6px; }
+  .step-check span { width: 14px; height: 14px; border-radius: 99px; border: 2px solid currentcolor; opacity: .45; transition: width .2s; }
+  .step-check span.is-now { width: 30px; border-color: var(--yellow); opacity: 1; }
+  .step-check span.is-ok { border-color: var(--turquoise); background: var(--turquoise); opacity: 1; }
+  .stage-coach.is-ok .step-check span.is-ok { border-color: var(--ink); background: var(--ink); }
   .stage-coach.is-ok .finger-check span.is-ok { border-color: var(--ink); background: var(--ink); }
 
   .stage-door { grid-area: 1 / 1; place-self: center; display: grid; justify-items: center; gap: 10px; max-width: 420px; padding: 24px; text-align: center; z-index: 1; }

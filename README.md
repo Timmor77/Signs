@@ -45,7 +45,7 @@ This is not a commercial product, nor a claim to "translate sign language". It i
 |  | Feature | Detail |
 |:--:|---|---|
 | ✋ | **A 3D hand that spells** | Type a name and watch it signed, letter by letter. Every handshape can be turned around, mirrored for left-handers, and J, P and Z are animated. The recognition model itself checks that each pose reads as the right letter. |
-| 🎥 | **Live recognition** | MediaPipe locates 21 hand landmarks, a 147 KB network reads the letter, a short time average stabilises it. A letter validates once you hold it. |
+| 🎥 | **Live recognition** | MediaPipe locates 21 hand landmarks, a 147 KB network reads the letter, a short time average stabilises it. A letter validates once you hold it. J, P and Z are followed stroke by stroke. |
 | 🧭 | **A coach, not a score** | When the letter is wrong, each finger is compared with the expected pose and you get one instruction: "Straighten the index and middle fingers". No extra training data involved. |
 | 📚 | **A real curriculum** | 12 short lessons with visual quizzes, comparisons of look-alike letters, and whole words to spell. Nothing is locked. |
 | 🔁 | **Spaced review** | Letters come back after 1, 3, 7, 14, then 30 days, as long as you recall them without the model. The alphabet chart colours in as you learn. |
@@ -139,12 +139,12 @@ The folds are **asymmetric**: signer A contributes two sessions, signer B only o
 
 `base` has the **worst** LOSO score and the **best** cross-signer score. Selecting on LOSO would have shipped `geo_v1`. Every geometric variant costs at least 4 points on a new person.
 
-Full protocols and charts: [`reports/static_signers_v14/`](reports/static_signers_v14/) and [`reports/static_features_v13/`](reports/static_features_v13/) · complete V1 → V15 log: [EXPERIMENTS.md](EXPERIMENTS.md)
+Full protocols and charts: [`reports/static_signers_v14/`](reports/static_signers_v14/) and [`reports/static_features_v13/`](reports/static_features_v13/) · complete V1 → V16 log: [EXPERIMENTS.md](EXPERIMENTS.md)
 
 </details>
 
 > [!WARNING]
-> **Methodological honesty.** With only two signers, 90.2% is a two-fold estimate, not a guarantee — and the second signer is *semi-independent*, since they may have learned by copying the first one's style. With n = 23 letters per person, **one error = 4.3 points**. Since both signers now train the model, **no untouched held-out person remains**: a genuinely independent number would require recruiting a third. The dynamic letters `J`, `P`, `Z` await a temporal model and are shown as "coming soon" in the UI.
+> **Methodological honesty.** With only two signers, 90.2% is a two-fold estimate, not a guarantee — and the second signer is *semi-independent*, since they may have learned by copying the first one's style. With n = 23 letters per person, **one error = 4.3 points**. Since both signers now train the model, **no untouched held-out person remains**: a genuinely independent number would require recruiting a third. The moving letters `J`, `P`, `Z` are read by explicit rules, not a network: 9 takes out of 9 on the person not used to tune them, a small sample ([`reports/motion_letters_v16/`](reports/motion_letters_v16/)).
 
 ## 🛠️ Stack
 
@@ -248,7 +248,7 @@ Each writes a `REPORT.md`, a `metrics.json` and charts into `reports/`.
 <br>
 
 - **Training videos and features are not version-controlled** (see `.gitignore`). Only the code, reports, deployed model and the dataset *governance* file (`Data/manifests/dataset_registry.json`) are tracked.
-- **Signer B** contributes to training since V14, with recorded consent (see `consent` in the dataset registry). That consent covers the model weights, **not** the raw captures: those stay local and unpublished, as they always have.
+- **Signer B** contributes to training since V14, with recorded consent (see `consent` in the dataset registry). That consent covers the model weights, **not** the raw captures: those are never uploaded anywhere, not even to the author's private backup.
 - Consequently the project has **no untouched held-out signer left**. Generalisation is now estimated by cross-validation, and any future model selection inherits that weaker signal. This is a deliberate, one-way trade recorded in [`reports/static_signers_v14/`](reports/static_signers_v14/).
 - The external validation set has an unknown licence: it stays local and serves as a development diagnostic, never as a publishable final test.
 - ASL datasets are not used as LSF ground truth. They are a different language.

@@ -8,10 +8,11 @@ import { LESSON_CONTENT } from "../src/content/curriculum.js";
 import { LETTERS, LOOKALIKES, NUMBERS, PHOTO_TEXTS } from "../src/content/letters.js";
 import { bilingual, pickLanguage, withLanguage } from "../src/i18n.js";
 import { COACH } from "../src/recognition/coach.js";
+import { MOTION_STEPS, MOTION_TIPS } from "../src/recognition/motion.js";
 import { TEXTS } from "../src/texts.js";
 
 const FRENCH_TITLES = Object.fromEntries(FALLBACK_LESSONS.map(({ slug, title, subtitle }) => [slug, { title, subtitle }]));
-const EVERYTHING = { TEXTS, LETTERS, LOOKALIKES, NUMBERS, PHOTO_TEXTS, LESSON_CONTENT, COACH, titres: { fr: FRENCH_TITLES, en: ENGLISH_TITLES } };
+const EVERYTHING = { TEXTS, LETTERS, LOOKALIKES, NUMBERS, PHOTO_TEXTS, LESSON_CONTENT, COACH, MOTION_STEPS, MOTION_TIPS, titres: { fr: FRENCH_TITLES, en: ENGLISH_TITLES } };
 
 // « home.title » → texte ou fonction, a toute profondeur.
 const flatten = (value, path) => (value && typeof value === "object"
