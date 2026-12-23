@@ -1,0 +1,86 @@
+{
+  "protocol": {
+    "rotations_degrees": [
+      -12,
+      -6,
+      0,
+      6,
+      12
+    ],
+    "both_hands": true
+  },
+  "sources": {
+    "photos": {
+      "hands": 23,
+      "before": {
+        "webcam 16:9": 0.6783,
+        "webcam 4:3": 0.7696,
+        "téléphone 3:4": 0.8217,
+        "téléphone 9:16": 0.7826
+      },
+      "after": 0.8217
+    },
+    "captures": {
+      "hands": 8,
+      "before": {
+        "webcam 16:9": 0.6375,
+        "webcam 4:3": 0.7125,
+        "téléphone 3:4": 0.9875,
+        "téléphone 9:16": 0.9625
+      },
+      "after": 0.9875
+    },
+    "poses": {
+      "hands": 23,
+      "before": {
+        "webcam 16:9": 0.7783,
+        "webcam 4:3": 0.8609,
+        "téléphone 3:4": 0.9739,
+        "téléphone 9:16": 0.913
+      },
+      "after": 0.9739
+    }
+  },
+  "stretch_sweep": {
+    "0.563": {
+      "photos": 0.6783,
+      "captures": 0.6375,
+      "poses": 0.7783
+    },
+    "0.750": {
+      "photos": 0.7696,
+      "captures": 0.7125,
+      "poses": 0.8609
+    },
+    "1.000": {
+      "photos": 0.8348,
+      "captures": 0.925,
+      "poses": 0.9261
+    },
+    "1.200": {
+      "photos": 0.8478,
+      "captures": 0.975,
+      "poses": 0.9739
+    },
+    "1.333": {
+      "photos": 0.8217,
+      "captures": 0.9875,
+      "poses": 0.9739
+    },
+    "1.500": {
+      "photos": 0.7913,
+      "captures": 1,
+      "poses": 0.9435
+    },
+    "1.778": {
+      "photos": 0.7826,
+      "captures": 0.9625,
+      "poses": 0.913
+    },
+    "2.000": {
+      "photos": 0.7652,
+      "captures": 0.9125,
+      "poses": 0.9
+    }
+  }
+}

@@ -1,6 +1,14 @@
-import json
 import csv
+import json
 from pathlib import Path
+
+import pytest
+
+# Les manifestes par session decrivent des captures privees et ne sont pas
+# versionnes (voir .gitignore). Sur un clone public, ces controles n'ont rien a
+# lire : ils sont ignores, pas en echec.
+SESSION_MANIFEST = Path("Data/manifests/session_002_outdoor.csv")
+private_data = pytest.mark.skipif(not SESSION_MANIFEST.exists(), reason="manifestes prives absents de ce clone")
 
 
 def test_dataset_registry_has_unique_ids_and_resolved_sources():
@@ -17,6 +25,12 @@ def test_dataset_registry_has_unique_ids_and_resolved_sources():
     for row in datasets:
         for source in row.get("source_dataset_ids", []):
             assert source in known
+
+
+@private_data
+def test_registered_manifests_exist():
+    registry = json.loads(Path("Data/manifests/dataset_registry.json").read_text(encoding="utf-8"))
+    for row in registry["datasets"]:
         assert Path(row["manifest"]).exists()
 
 
@@ -32,6 +46,7 @@ def test_outdoor_session_and_derivatives_are_assigned_to_training():
     assert derived["split_status"] == "training_only"
 
 
+@private_data
 def test_outdoor_manifest_preserves_alphabet_order_and_provenance():
     path = Path("Data/manifests/session_002_outdoor.csv")
     with path.open(newline="", encoding="utf-8-sig") as handle:
@@ -45,6 +60,7 @@ def test_outdoor_manifest_preserves_alphabet_order_and_provenance():
     assert all(len(row["processed_sha256"]) == 64 for row in rows)
 
 
+@private_data
 def test_outdoor_rgb_derivatives_are_train_only():
     path = Path("Data/manifests/static_rgb_session_002_outdoor_v1.csv")
     with path.open(newline="", encoding="utf-8-sig") as handle:

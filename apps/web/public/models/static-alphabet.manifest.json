@@ -60,5 +60,21 @@
       "held_out_subject_001": 0.848
     },
     "note": "Estimation par validation croisee leave-one-subject-out sur deux signataires. Le modele livre a vu les deux : ce chiffre est une estimation, pas une mesure sur lui. Plis asymetriques (subject_001 fournit deux sessions, subject_002 une seule). Pas une preuve de robustesse multi-population."
+  },
+  "weights": {
+    "file": "static-alphabet.weights.bin",
+    "layers": [
+      84,
+      192,
+      96,
+      23
+    ],
+    "activation": "relu",
+    "output": "softmax",
+    "sha256": "e719d4d16574aa51e343f22004529c51b295957a5956a5b673c93e0f728b9de7"
+  },
+  "web_input": {
+    "stretch": 1.3333333333333333,
+    "description": "Dans le navigateur, x et z sont multiplies par (largeur / hauteur) x 4/3 avant la normalisation : le modele voit la meme main quel que soit le format de la camera. Voir reports/web_inference_v15/REPORT.md."
   }
 }

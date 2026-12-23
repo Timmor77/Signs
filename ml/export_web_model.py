@@ -24,6 +24,7 @@ import joblib
 import numpy as np
 import onnxruntime as ort
 
+from ml.export_web_weights import export as export_weights
 from ml.static_dataset import STATIC_LABELS, load_external_dataset
 
 
@@ -104,6 +105,9 @@ def main() -> None:
     (args.web_dir / "static-alphabet.manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+
+    # Poids au format lu par le navigateur, et leur description au manifeste.
+    export_weights(args.web_dir)
 
     sample_indices = np.linspace(0, len(features) - 1, args.parity_samples).astype(int)
     parity = {
