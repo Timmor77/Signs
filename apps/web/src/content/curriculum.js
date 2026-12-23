@@ -1,321 +1,230 @@
-// Contenu pédagogique — source de vérité unique du curriculum.
-//
-// Le catalogue (titres, durées, ordre) vient du backend (`GET /api/courses/`) ;
-// ce module fournit le *contenu* de chaque leçon, indexé par le `slug` du
-// backend. Les slugs sont donc le contrat entre les deux — voir seed_content.py.
-//
-// Les descriptions de configuration décrivent la main telle que le
-// reconnaisseur l'attend (mêmes données que l'entraînement), et servent aussi
-// de légende à la page caméra. Ne pas les dupliquer ailleurs.
+// Contenu des lecons, indexe par le `slug` du catalogue (seed_content.py cote
+// serveur, catalog.js cote client).
+import { LETTERS, STATIC_ORDER, similarLetters } from "./letters.js";
 
-export const LETTERS = {
-  A: { tip: "Poing fermé, pouce le long de l’index.", detail: "Le pouce reste collé sur le côté de l’index, jamais rentré dans la paume." },
-  B: { tip: "Doigts tendus et serrés, pouce replié sur la paume.", detail: "Les quatre doigts pointent vers le haut, bien serrés ; le pouce se plie devant la paume." },
-  C: { tip: "La main dessine un arc, comme pour tenir un verre.", detail: "Pouce et doigts forment un C ouvert, sans se toucher." },
-  D: { tip: "Index vers le haut, les autres doigts touchent le pouce.", detail: "Seul l’index est dressé ; majeur, annulaire et auriculaire se rejoignent sur le pouce." },
-  E: { tip: "Doigts repliés, bouts posés contre le pouce.", detail: "Les doigts se recourbent vers la paume, leurs bouts touchant le pouce replié." },
-  F: { tip: "Pouce et index se touchent, les autres doigts tendus.", detail: "Index et pouce forment un rond ; les trois autres doigts restent tendus et écartés." },
-  G: { tip: "Index et pouce à l’horizontale, main de profil.", detail: "La main est de profil, index et pouce parallèles pointant sur le côté." },
-  H: { tip: "Index et majeur tendus ensemble, à l’horizontale.", detail: "Deux doigts serrés pointent sur le côté, main de profil." },
-  I: { tip: "Auriculaire vers le haut, poing fermé.", detail: "Seul le petit doigt se dresse ; le reste forme un poing." },
-  J: { tip: "Comme I, puis l’auriculaire trace un J en l’air.", detail: "J commence comme la lettre I, puis dessine la courbe du J — c’est une lettre en mouvement.", dynamic: true },
-  K: { tip: "Index et majeur écartés, pouce entre les deux.", detail: "Index et majeur en V vers le haut, le pouce vient se placer entre les deux." },
-  L: { tip: "Index vers le haut, pouce ouvert sur le côté.", detail: "Index et pouce forment un angle droit, un L bien net." },
-  M: { tip: "Trois doigts repliés sur le pouce.", detail: "Le pouce passe sous trois doigts qui le recouvrent — à distinguer du N, qui n’en couvre que deux." },
-  N: { tip: "Deux doigts repliés sur le pouce.", detail: "Comme le M, mais index et majeur seulement passent par-dessus le pouce." },
-  O: { tip: "Les doigts forment un cercle avec le pouce.", detail: "Tous les doigts se courbent pour rejoindre le pouce en un O fermé." },
-  P: { tip: "Comme K, mais orientée vers le bas.", detail: "P reprend la forme du K dirigée vers le bas, avec un léger mouvement — lettre dynamique.", dynamic: true },
-  Q: { tip: "Comme G, mais dirigée vers le bas.", detail: "Index et pouce pointent vers le sol, main de profil." },
-  R: { tip: "Index et majeur croisés.", detail: "Les deux doigts se croisent l’un sur l’autre, dressés vers le haut — à distinguer du U, où ils restent parallèles." },
-  S: { tip: "Poing fermé, pouce devant les doigts.", detail: "Poing serré, le pouce passe devant les doigts repliés." },
-  T: { tip: "Pouce glissé entre index et majeur.", detail: "Le poing se ferme et le pouce se glisse entre l’index et le majeur." },
-  U: { tip: "Index et majeur tendus et serrés, vers le haut.", detail: "Deux doigts collés pointent vers le haut — contrairement au R ils ne se croisent pas, contrairement au V ils restent serrés." },
-  V: { tip: "Index et majeur écartés en V.", detail: "Le classique signe de la victoire, deux doigts bien écartés." },
-  W: { tip: "Trois doigts écartés en W.", detail: "Index, majeur et annulaire tendus et écartés." },
-  X: { tip: "Index plié en crochet.", detail: "Seul l’index se dresse puis se plie en crochet ; le reste est fermé." },
-  Y: { tip: "Pouce et auriculaire écartés, le reste fermé.", detail: "Le pouce et le petit doigt s’écartent, comme le geste « appelle-moi »." },
-  Z: { tip: "L’index trace un Z en l’air.", detail: "Z se dessine dans l’espace avec l’index — lettre en mouvement.", dynamic: true },
-};
+// --- Quiz visuels. Deterministes : l'ordre des reponses ne bouge pas entre
+// deux affichages d'une meme lecon. ---
 
-export const STATIC_ORDER = Object.keys(LETTERS).filter((l) => !LETTERS[l].dynamic);
-
-// Illustrations optionnelles de l'alphabet. Voir public/alphabet/README.md :
-// déposez a.jpg … z.jpg puis passez ce drapeau à true — les fiches lettres
-// afficheront la photo au lieu de la plaque typographique.
-export const ALPHABET_IMAGES_READY = true;
-export const ALPHABET_IMAGE_CREDIT = "Illustration : Clairette · Wikimedia Commons · CC BY-SA";
-export function letterImagePath(letter) {
-  // Relatif a la base du site : « / » en local, « /Signs/ » sur GitHub Pages.
-  return `${import.meta.env.BASE_URL}alphabet/${letter.toLowerCase()}.jpg`;
+function shuffled(letter, count) {
+  const options = [letter, ...similarLetters(letter).slice(0, count - 1)];
+  const shift = letter.charCodeAt(0) % options.length;
+  return [...options.slice(shift), ...options.slice(0, shift)];
 }
 
-// Les nombres se signent d'une seule main, paume vers l'interlocuteur. Les
-// formes 0 à 5 sont intuitives (on lève les doigts) ; 6 à 10 ont des
-// configurations dédiées. La caméra ne reconnaît pas encore les nombres.
-export const NUMBERS = [
-  { glyph: "0", title: "Le zéro", detail: "La main forme un cercle fermé, doigts joints contre le pouce — comme la lettre O." },
-  { glyph: "1", title: "Le chiffre 1", detail: "L’index se lève, les autres doigts repliés, paume tournée vers la personne." },
-  { glyph: "2", title: "Le chiffre 2", detail: "Index et majeur levés ; la paume reste face à l’interlocuteur." },
-  { glyph: "3", title: "Le chiffre 3", detail: "Trois doigts levés — on continue à compter naturellement." },
-  { glyph: "4", title: "Le chiffre 4", detail: "Quatre doigts levés, le pouce replié dans la paume." },
-  { glyph: "5", title: "Le chiffre 5", detail: "La main ouverte, les cinq doigts écartés." },
-];
+// Une main est montree, quelle est la lettre ?
+const readSign = (letter) => ({ type: "quiz", kind: "lire", letter, options: shuffled(letter, 4), prompt: "Quelle est cette lettre ?", explain: LETTERS[letter].detail });
+// Une lettre est donnee, quelle est la bonne main ?
+const findSign = (letter) => ({ type: "quiz", kind: "trouver", letter, options: shuffled(letter, 4), prompt: `Où est la lettre ${letter} ?`, explain: LETTERS[letter].detail });
 
-// --- Générateurs de quiz déterministes (options stables entre deux rendus) ---
-
-function pick(list, from, offsets) {
-  const i = from.indexOf(list);
-  return offsets.map((o) => from.filter((l) => l !== list)[(i + o) % (from.length - 1)]);
+function alphabetLesson(letters, { title, body, compare = [], quiz }) {
+  return [
+    { type: "read", title, body, spell: letters.join("") },
+    ...letters.map((letter) => ({ type: "letter", letter })),
+    ...compare.map((group) => ({ type: "compare", ...group })),
+    { type: "practice", letters: letters.filter((letter) => !LETTERS[letter].dynamic), title: "À vous de signer", body: "Formez chaque lettre devant la caméra. Tenez la pose un instant pour la valider." },
+    ...quiz,
+  ];
 }
-
-function descriptionQuiz(letter) {
-  const distractors = pick(letter, STATIC_ORDER, [2, 9, 15]);
-  const options = distractors.map((l) => ({ text: LETTERS[l].tip, correct: false }));
-  options.splice(letter.charCodeAt(0) % 4, 0, { text: LETTERS[letter].tip, correct: true });
-  return {
-    type: "quiz",
-    prompt: `Quelle main correspond à la lettre « ${letter} » ?`,
-    options,
-    explain: `${letter} — ${LETTERS[letter].detail}`,
-  };
-}
-
-function identifyQuiz(letter) {
-  const distractors = pick(letter, STATIC_ORDER, [4, 11, 18]);
-  const options = distractors.map((l) => ({ text: l, correct: false }));
-  options.splice((letter.charCodeAt(0) + 1) % 4, 0, { text: letter, correct: true });
-  return {
-    type: "quiz",
-    hint: LETTERS[letter].tip,
-    prompt: "Quelle lettre forme-t-on ainsi ?",
-    options,
-    explain: `C’est la lettre ${letter}. ${LETTERS[letter].detail}`,
-  };
-}
-
-function alphabetLesson(letters, intro) {
-  const usable = letters.filter((l) => !LETTERS[l].dynamic);
-  return {
-    steps: [
-      { type: "read", tag: "Aperçu", title: `Les lettres ${letters[0]} à ${letters.at(-1)}`, body: intro },
-      ...letters.map((l) => ({ type: "letter", letter: l })),
-      {
-        type: "practice",
-        letters: usable,
-        title: "À vous de signer",
-        body: "Ouvrez la caméra et formez chaque lettre jusqu’à la validation. La reconnaissance tourne à 100 % dans votre navigateur.",
-      },
-      descriptionQuiz(usable[0]),
-      identifyQuiz(usable[Math.min(3, usable.length - 1)]),
-    ],
-  };
-}
-
-// --- Le curriculum, indexé par slug backend ---
 
 export const LESSON_CONTENT = {
-  "bienvenue-lsf": {
-    steps: [
-      {
-        type: "read",
-        tag: "Culture",
-        title: "Bienvenue en Langue des Signes Française",
-        body: [
-          "La LSF est une langue à part entière, avec sa propre grammaire et sa propre syntaxe — ce n’est pas du français traduit geste par geste.",
-          "Utilisée par la communauté sourde en France, elle est reconnue comme langue officielle depuis 2005. On l’apprend par les mains, le regard, l’espace et les expressions du visage.",
-        ],
-      },
-      {
-        type: "read",
-        tag: "Histoire",
-        title: "Une langue, une longue histoire",
-        body: [
-          "Vers 1760, l’abbé Charles-Michel de l’Épée fonde à Paris la première école publique et gratuite pour enfants sourds, et fait entrer les signes dans l’enseignement.",
-          "En 1880, le congrès de Milan impose la méthode orale et écarte la langue des signes des écoles pendant près d’un siècle. En France, la loi du 11 février 2005 reconnaît enfin la LSF comme une langue à part entière.",
-        ],
-      },
-      {
-        type: "read",
-        tag: "Point de départ",
-        title: "La dactylologie",
-        body: [
-          "L’alphabet manuel — la dactylologie — permet d’épeler un prénom, un lieu ou un mot qui n’a pas encore de signe.",
-          "C’est la base idéale pour commencer : précise, sans mouvement du corps, et parfaite pour prendre confiance. C’est ce que cette application vous fait pratiquer en direct.",
-        ],
-      },
-      {
-        type: "quiz",
-        prompt: "La LSF, c’est avant tout…",
-        options: [
-          { text: "une langue à part entière, avec sa propre grammaire", correct: true },
-          { text: "du français traduit mot à mot en gestes", correct: false },
-          { text: "une méthode de communication universelle à tous les pays", correct: false },
-        ],
-        explain: "Chaque pays a sa langue des signes ; la LSF a sa grammaire propre, indépendante du français.",
-      },
+  "bienvenue-lsf": [
+    {
+      type: "read",
+      title: "Une langue à part entière",
+      spell: "LSF",
+      body: [
+        "La langue des signes française (LSF) a sa propre grammaire. Ce n’est pas du français traduit geste par geste.",
+        "Elle passe par les mains, le regard, l’expression du visage et l’espace devant soi. Depuis la loi du 11 février 2005, elle est reconnue en France « comme une langue à part entière ».",
+      ],
+    },
+    {
+      type: "read",
+      title: "Une longue histoire",
+      spell: "PARIS",
+      body: [
+        "Vers 1760, l’abbé Charles-Michel de l’Épée ouvre à Paris une école gratuite pour les enfants sourds et fait entrer les signes dans l’enseignement.",
+        "En 1880, le congrès de Milan impose la méthode orale. Les signes sont écartés des écoles pendant près d’un siècle.",
+      ],
+    },
+    {
+      type: "read",
+      title: "Épeler avec la main",
+      spell: "MILAN",
+      body: [
+        "L’alphabet manuel, ou dactylologie, sert à épeler un prénom, un lieu ou un mot qui n’a pas encore de signe.",
+        "Chaque pays a le sien. Sur internet, beaucoup de tableaux montrent l’alphabet américain : le T, le H ou le X n’y ont pas la même forme qu’en LSF.",
+      ],
+    },
+    {
+      type: "quiz",
+      kind: "texte",
+      prompt: "La LSF, c’est avant tout…",
+      options: ["une langue avec sa propre grammaire", "du français traduit mot à mot en gestes", "la même langue dans tous les pays"],
+      answer: 0,
+      explain: "Chaque pays a sa langue des signes, et la grammaire de la LSF est indépendante de celle du français.",
+    },
+    {
+      type: "quiz",
+      kind: "texte",
+      prompt: "À quoi sert l’alphabet manuel ?",
+      options: ["À remplacer tous les signes", "À épeler un prénom, un lieu ou un mot sans signe", "À compter"],
+      answer: 1,
+      explain: "La dactylologie complète la LSF. Dans une conversation, on signe surtout des mots entiers.",
+    },
+  ],
+  "premiers-gestes": [
+    {
+      type: "read",
+      title: "Bien se placer",
+      body: [
+        "Faites face à votre interlocuteur, épaules détendues. La main qui épelle se place devant l’épaule, coude près du corps.",
+        "La paume regarde la personne en face, sauf pour quelques lettres comme le M, le N ou le Q.",
+      ],
+    },
+    {
+      type: "read",
+      title: "Une seule main, toujours la même",
+      spell: "MAIN",
+      body: [
+        "On épelle avec sa main dominante. Si vous êtes gaucher, indiquez-le dans la page Progrès : tous les modèles seront inversés.",
+        "Gardez la main immobile entre deux lettres. Seuls les doigts changent de forme, et un mouvement léger sépare deux lettres identiques.",
+      ],
+    },
+    {
+      type: "read",
+      title: "Le bon cadrage",
+      body: [
+        "Devant la caméra, montrez la main entière, poignet compris, à une cinquantaine de centimètres.",
+        "Un fond uni et une lumière de face aident la reconnaissance. L’image s’affiche en miroir : reproduisez le modèle comme devant une glace.",
+      ],
+    },
+    {
+      type: "quiz",
+      kind: "texte",
+      prompt: "Avec quelle main épelle-t-on ?",
+      options: ["Les deux à la fois", "Toujours la droite", "Sa main dominante"],
+      answer: 2,
+      explain: "Droitier ou gaucher, on garde la même main du début à la fin du mot.",
+    },
+  ],
+  "formes-base": [
+    {
+      type: "read",
+      title: "Quatre choses à observer",
+      body: [
+        "Un signe se décrit par la forme de la main, son emplacement, son orientation et son mouvement.",
+        "Pour l’alphabet, la forme compte le plus. Commençons par trois formes simples : le poing, la main à plat et la main arrondie.",
+      ],
+    },
+    { type: "letter", letter: "S" },
+    { type: "letter", letter: "B" },
+    { type: "letter", letter: "C" },
+    { type: "practice", letters: ["S", "B", "C"], title: "Vos trois premières formes", body: "Formez chaque lettre devant la caméra. Tenez la pose un instant pour la valider." },
+    readSign("B"),
+    findSign("C"),
+  ],
+  "alphabet-lsf": [
+    {
+      type: "read",
+      title: "Les 26 lettres",
+      spell: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      body: [
+        "Sur les 26 lettres, 23 sont immobiles : on tient la forme un instant.",
+        "J, P et Z demandent un mouvement. Vous les verrez animées, mais la caméra ne sait pas encore les vérifier.",
+      ],
+    },
+    { type: "compare", letters: ["D", "G", "L"], title: "Un index dressé, trois lettres", text: "Le pouce fait toute la différence : en rond avec les autres doigts (D), collé à l’index (G) ou écarté (L)." },
+    { type: "practice", letters: ["L", "V", "Y"], title: "Trois lettres faciles à lire", body: "Ces formes sont très nettes pour la caméra. Idéal pour la prendre en main." },
+    readSign("L"),
+    findSign("V"),
+    readSign("Y"),
+  ],
+  "lettres-a-f": alphabetLesson(["A", "B", "C", "D", "E", "F"], {
+    title: "De A à F",
+    body: ["Prenez le temps de sentir la position de chaque doigt. Vous pouvez faire tourner la main pour la voir de côté.", "Le C et le D se montrent de profil."],
+    compare: [{ letters: ["A", "E"], title: "A ou E ?", text: "Poing fermé et pouce écarté pour le A. Pour le E, la main reste entrouverte, en griffe." }],
+    quiz: [readSign("D"), findSign("E"), readSign("A"), findSign("F")],
+  }),
+  "lettres-g-l": alphabetLesson(["G", "H", "I", "J", "K", "L"], {
+    title: "De G à L",
+    body: ["Le H est une forme propre à la LSF : index et auriculaire dressés.", "Le J est la première lettre en mouvement. Suivez la main, elle rejoue le geste en boucle."],
+    compare: [{ letters: ["G", "L"], title: "G ou L ?", text: "Le pouce reste contre l’index pour le G, il s’ouvre à angle droit pour le L." }],
+    quiz: [readSign("H"), findSign("K"), readSign("G"), findSign("I")],
+  }),
+  "lettres-m-r": alphabetLesson(["M", "N", "O", "P", "Q", "R"], {
+    title: "De M à R",
+    body: ["M et N se signent sur le côté, le dos de la main vers la caméra.", "Le P et le Q regardent vers le sol."],
+    compare: [{ letters: ["M", "N"], title: "M ou N ?", text: "Même orientation. Le N ne garde que l’index et le majeur tendus." }],
+    quiz: [readSign("N"), findSign("Q"), readSign("R"), findSign("O")],
+  }),
+  "lettres-s-z": alphabetLesson(["S", "T", "U", "V", "W", "X", "Y", "Z"], {
+    title: "De S à Z",
+    body: ["La dernière série réunit les lettres les plus faciles à confondre.", "Le X se fait avec deux doigts en crochet, et le Z se trace dans l’air."],
+    compare: [
+      { letters: ["F", "T"], title: "F ou T ?", text: "Tout se joue au pouce : à l’extérieur de l’index pour le F, du côté de la paume pour le T." },
+      { letters: ["U", "R", "V"], title: "U, R ou V ?", text: "Index et majeur parallèles pour le U, croisés pour le R, écartés pour le V." },
     ],
-  },
-  "premiers-gestes": {
-    steps: [
-      {
-        type: "read",
-        tag: "Posture",
-        title: "Se placer dans l’espace",
-        body: [
-          "Faites face à votre interlocuteur, épaules détendues. Les mains signent dans un espace naturel, devant le buste et jusqu’au visage.",
-          "Inutile de forcer ou de tendre le bras : un geste clair et posé se lit bien mieux qu’un geste rapide.",
-        ],
-      },
-      {
-        type: "read",
-        tag: "Le regard",
-        title: "Regarder, c’est parler",
-        body: [
-          "En LSF, le regard porte du sens : il indique de qui ou de quoi on parle, et maintient le contact.",
-          "Quand vous vous entraînez à la caméra, gardez la main bien dans le cadre, paume vers l’objectif.",
-        ],
-      },
-      {
-        type: "quiz",
-        prompt: "Où se déroulent la plupart des signes ?",
-        options: [
-          { text: "Dans l’espace devant le buste et le visage", correct: true },
-          { text: "Le plus loin possible du corps", correct: false },
-          { text: "Uniquement au niveau de la taille", correct: false },
-        ],
-        explain: "L’espace de signation naturel se situe devant vous, du buste au visage.",
-      },
-    ],
-  },
-  "formes-base": {
-    steps: [
-      {
-        type: "read",
-        tag: "Fondamentaux",
-        title: "La configuration de la main",
-        body: [
-          "Un signe se construit sur quatre paramètres : la configuration (la forme de la main), son emplacement, son orientation et son mouvement.",
-          "L’alphabet manuel travaille surtout la configuration : chaque lettre est une forme précise à mémoriser. Commençons par trois formes de base.",
-        ],
-      },
-      { type: "letter", letter: "A" },
-      { type: "letter", letter: "B" },
-      { type: "letter", letter: "C" },
-      identifyQuiz("B"),
-    ],
-  },
-  "alphabet-lsf": {
-    steps: [
-      {
-        type: "read",
-        tag: "Vue d’ensemble",
-        title: "Les 26 lettres de la main",
-        body: [
-          "L’alphabet manuel compte 26 lettres. 23 d’entre elles sont statiques : une forme fixe qu’on tient un instant.",
-          "Trois lettres — J, P et Z — demandent un mouvement. Elles arriveront avec le modèle temporel ; pour l’instant, on se concentre sur les 23 statiques, que la caméra sait valider.",
-        ],
-      },
-      {
-        type: "practice",
-        letters: STATIC_ORDER,
-        title: "Essayez l’alphabet en direct",
-        body: "La caméra reconnaît les 23 lettres statiques localement. Formez-en quelques-unes pour prendre la main.",
-      },
-      descriptionQuiz("A"),
-      identifyQuiz("L"),
-    ],
-  },
-  "lettres-a-f": alphabetLesson(["A", "B", "C", "D", "E", "F"], [
-    "Six lettres pour démarrer. Prenez le temps de sentir la position de chaque doigt avant de passer à la caméra.",
-    "Attention au A : le pouce longe l’index, il ne se cache pas dans la paume.",
-  ]),
-  "lettres-g-l": alphabetLesson(["G", "H", "I", "J", "K", "L"], [
-    "Deux lettres de profil (G, H), deux formes verticales (I, L) et le K. Le J, lui, se trace en mouvement : on l’observe ici, la caméra le validera plus tard.",
-  ]),
-  "lettres-m-r": alphabetLesson(["M", "N", "O", "P", "Q", "R"], [
-    "M et N se ressemblent : comptez les doigts posés sur le pouce (trois pour M, deux pour N). Le P demande un mouvement et sera validé plus tard.",
-  ]),
-  "lettres-s-z": alphabetLesson(["S", "T", "U", "V", "W", "X", "Y", "Z"], [
-    "La dernière ligne droite. Surveillez le trio U / V / R : serrés et droits pour U, écartés pour V, croisés pour R. Le Z se trace en l’air.",
-  ]),
-  nombres: {
-    steps: [
-      {
-        type: "read",
-        tag: "Compter",
-        title: "Les nombres en LSF",
-        body: [
-          "Les nombres se signent d’une seule main, la paume tournée vers la personne à qui l’on parle. De 0 à 5, c’est intuitif : on lève les doigts.",
-          "Au-delà (6 à 10, puis les dizaines), des configurations dédiées prennent le relais. La caméra reconnaît pour l’instant l’alphabet ; ces cartes sont là pour l’œil et la mémoire.",
-        ],
-      },
-      ...NUMBERS.map((n) => ({ type: "sign", glyph: n.glyph, eyebrow: "Nombre", title: n.title, detail: n.detail })),
-      {
-        type: "quiz",
-        prompt: "Comment signe-t-on le chiffre 5 ?",
-        options: [
-          { text: "La main ouverte, les cinq doigts écartés", correct: true },
-          { text: "Le poing fermé, pouce devant", correct: false },
-          { text: "L’index et le majeur croisés", correct: false },
-        ],
-        explain: "De 1 à 5, on lève simplement le nombre de doigts correspondant, paume vers l’avant.",
-      },
-    ],
-  },
-  "se-presenter": {
-    steps: [
-      {
-        type: "read",
-        tag: "Mise en pratique",
-        title: "Épeler son prénom",
-        body: [
-          "Se présenter commence souvent par épeler son prénom en dactylologie — exactement ce que vous venez d’apprendre.",
-          "Enchaînez les lettres de votre prénom, lettre après lettre, sans précipitation. C’est le meilleur exercice pour ancrer l’alphabet.",
-        ],
-      },
-      {
-        type: "practice",
-        letters: STATIC_ORDER,
-        title: "Épelez votre prénom",
-        body: "Ouvrez la caméra et formez les lettres de votre prénom l’une après l’autre.",
-      },
-    ],
-  },
-  vocabulaire: {
-    steps: [
-      {
-        type: "read",
-        tag: "Aperçu",
-        title: "Quelques signes du quotidien",
-        body: [
-          "Au-delà de l’alphabet, la LSF possède des milliers de signes lexicaux : « bonjour », « merci », « oui », « non »…",
-          "La reconnaissance de cette application est centrée sur l’alphabet manuel. Le vocabulaire lexical fera l’objet d’un module dédié — cette leçon en pose l’intention.",
-        ],
-      },
-    ],
-  },
-  revision: {
-    steps: [
-      {
-        type: "read",
-        tag: "Révision",
-        title: "On consolide",
-        body: ["Un petit tour de contrôle sur ce que vous avez appris, puis une session libre à la caméra."],
-      },
-      identifyQuiz("C"),
-      descriptionQuiz("R"),
-      identifyQuiz("U"),
-      descriptionQuiz("F"),
-      {
-        type: "practice",
-        letters: STATIC_ORDER,
-        title: "Session libre",
-        body: "Enchaînez les lettres de votre choix à la caméra pour verrouiller vos acquis.",
-      },
-    ],
-  },
+    quiz: [readSign("T"), findSign("X"), readSign("U"), findSign("W"), readSign("S")],
+  }),
+  nombres: [
+    {
+      type: "read",
+      title: "On compte à partir du pouce",
+      body: [
+        "En LSF, « un » se fait avec le pouce, pas avec l’index. Deux ajoute l’index, trois ajoute le majeur.",
+        "La caméra ne reconnaît que les lettres pour l’instant : ces cartes se travaillent à l’œil.",
+      ],
+    },
+    ...[1, 2, 3, 4, 5].map((number) => ({ type: "number", number: String(number) })),
+    {
+      type: "read",
+      title: "De six à neuf",
+      body: [
+        "Une main pleine vaut cinq, l’autre ajoute le reste. Six se montre avec une main ouverte et un pouce tendu, sept avec une main ouverte et un « deux ».",
+        "Certains tableaux donnent une forme à une seule main. Pour les voir signées en vidéo, consultez le dictionnaire Elix.",
+      ],
+      link: { label: "Ouvrir le dictionnaire Elix", url: "https://dico.elix-lsf.fr/" },
+    },
+    { type: "quiz", kind: "nombre", number: "1", options: ["2", "1", "4", "3"], prompt: "Où est le chiffre 1 ?", explain: numberNote(1) },
+    { type: "quiz", kind: "nombre", number: "4", options: ["3", "5", "4", "2"], prompt: "Où est le chiffre 4 ?", explain: numberNote(4) },
+  ],
+  "se-presenter": [
+    {
+      type: "read",
+      title: "Épeler son prénom",
+      spellName: true,
+      body: [
+        "Se présenter commence souvent par là : on épelle son prénom, lettre après lettre.",
+        "Cherchez la régularité plutôt que la vitesse. Une lettre nette vaut mieux que trois lettres floues.",
+      ],
+    },
+    { type: "word", title: "Votre prénom", body: "Écrivez-le, regardez la main l’épeler, puis signez-le à votre tour." },
+  ],
+  vocabulaire: [
+    {
+      type: "read",
+      title: "Enchaîner les lettres",
+      spell: "SALUT",
+      body: [
+        "Épeler un mot, c’est passer d’une forme à l’autre sans relâcher la main entre deux lettres.",
+        "Choisissez un mot court et répétez-le jusqu’à ne plus réfléchir à chaque lettre.",
+      ],
+    },
+    { type: "words", title: "Choisissez un mot", words: ["SALUT", "MERCI", "CAFE", "AMI", "LUNE", "BRAVO", "ECOLE", "MUSIQUE"], body: "Signez-le devant la caméra, du début à la fin." },
+    { type: "quiz", kind: "mot", word: "AMI", options: ["AMI", "SKI", "ANE"], answer: 0, prompt: "Quel mot est épelé ?", explain: "A, M, I." },
+    { type: "quiz", kind: "mot", word: "LUNE", options: ["LIRE", "DUNE", "LUNE"], answer: 2, prompt: "Quel mot est épelé ?", explain: "L, U, N, E. Avec un D, le pouce ferait un rond avec les autres doigts." },
+    { type: "quiz", kind: "mot", word: "CAFE", options: ["CAGE", "CAFE", "CAVE"], answer: 1, prompt: "Quel mot est épelé ?", explain: "C, A, F, E." },
+  ],
+  revision: [
+    { type: "read", title: "Les paires à ne pas confondre", spell: "FTURVMN", body: ["Huit questions sur les lettres qui se ressemblent le plus, puis une série de mémoire à la caméra."] },
+    readSign("F"), readSign("R"), findSign("U"), findSign("T"), readSign("K"), findSign("D"), readSign("M"), findSign("S"),
+    { type: "practice", letters: ["F", "T", "U", "R", "V", "M", "N"], memory: true, title: "De mémoire", body: "Le modèle est caché. Retrouvez chaque forme, et affichez-le seulement si vous bloquez." },
+  ],
 };
 
-export function lessonContent(slug) {
-  return LESSON_CONTENT[slug]?.steps ?? null;
+function numberNote(number) {
+  return number === 1 ? "Le pouce compte en premier. L’index levé est la forme américaine." : "Les quatre doigts sont tendus et le pouce se replie dans la paume.";
 }
+
+export const lessonContent = (slug) => LESSON_CONTENT[slug] ?? null;
+export { STATIC_ORDER };

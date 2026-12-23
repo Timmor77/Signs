@@ -1,11 +1,12 @@
-// Logique pure de la reconnaissance statique — miroir exact du pipeline Python.
-// Référence : ml/extract_landmarks.py (normalize_hand_shape) et
-// ml/static_dataset.py (encode_hand_shapes). Le contrat d'entrée du modèle est
-// décrit dans public/models/static-alphabet.manifest.json.
+// Logique pure de la reconnaissance statique.
+// Reference : ml/extract_landmarks.py (normalize_hand_shape) et
+// ml/static_dataset.py (encode_hand_shapes). Le contrat d'entree du modele est
+// decrit dans public/models/static-alphabet.manifest.json.
 
 export const STATIC_LABELS = "ABCDEFGHIKLMNOQRSTUVWXY".split("");
 export const DYNAMIC_LETTERS = ["J", "P", "Z"];
 export const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+export const isDynamic = (letter) => DYNAMIC_LETTERS.includes(letter);
 
 export const HAND_CONNECTIONS = [
   [0, 1], [1, 2], [2, 3], [3, 4],
@@ -15,71 +16,88 @@ export const HAND_CONNECTIONS = [
   [13, 17], [17, 18], [18, 19], [19, 20], [0, 17],
 ];
 
-// Landmarks de la première main d'un résultat MediaPipe.
-// tasks-vision expose `landmarks` ; `handLandmarks` n'existe plus depuis la
-// 0.10 et lire ce nom rendait la reconnaissance muette sans lever d'erreur.
-// On accepte les deux pour survivre à une montée de version.
-export function firstHandLandmarks(detection) {
-  return detection?.landmarks?.[0] ?? detection?.handLandmarks?.[0] ?? null;
-}
+// Proportions sous lesquelles le modele lit la main.
+//
+// MediaPipe divise x par la largeur de l'image et y par sa hauteur : la meme
+// main donne des coordonnees differentes selon le format de la camera. Le
+// modele a appris sur des videos en portrait (720 x 1280) ; une webcam en
+// paysage lui montrait donc une main trois fois trop etroite. On repasse par
+// des proportions reelles, puis on applique toujours le meme etirement.
+//
+// 4/3 est le centre du plateau mesure entre 1 et 16/9 sur trois sources
+// independantes (reports/web_inference_v15/REPORT.md) : 63-70 % de bonnes
+// lettres avec une webcam 16:9 brute, 83-100 % une fois corrigee.
+export const INPUT_STRETCH = 4 / 3;
 
 // Centre au poignet, normalise par la taille 2D de la paume, aplatit en
-// 63 coordonnées + 21 indicateurs de présence (84 features).
-export function encodeHandShape(landmarks) {
-  if (!landmarks || landmarks.length !== 21) return null;
+// 63 coordonnees + 21 indicateurs de presence (84 valeurs).
+// `aspect` est le rapport largeur / hauteur de l'image analysee.
+export function encodeHandShape(landmarks, aspect) {
+  if (!landmarks || landmarks.length !== 21 || !(aspect > 0)) return null;
   const wrist = landmarks[0];
-  const palmScale = Math.hypot(landmarks[9].x - wrist.x, landmarks[9].y - wrist.y);
-  if (!Number.isFinite(palmScale) || palmScale < 1e-6) return null;
+  const wide = aspect * INPUT_STRETCH;
+  const palm = Math.hypot((landmarks[9].x - wrist.x) * wide, landmarks[9].y - wrist.y);
+  if (!Number.isFinite(palm) || palm < 1e-6) return null;
   const features = new Float32Array(84);
   for (let i = 0; i < 21; i += 1) {
     const point = landmarks[i];
-    features[i * 3] = (point.x - wrist.x) / palmScale;
-    features[i * 3 + 1] = (point.y - wrist.y) / palmScale;
-    features[i * 3 + 2] = (point.z - wrist.z) / palmScale;
+    features[i * 3] = ((point.x - wrist.x) * wide) / palm;
+    features[i * 3 + 1] = (point.y - wrist.y) / palm;
+    // MediaPipe exprime z a la meme echelle que x.
+    features[i * 3 + 2] = ((point.z - wrist.z) * wide) / palm;
     features[63 + i] = 1;
   }
   return features;
 }
 
-export function topK(probabilities, labels, k = 3) {
-  return labels
+export function topK(probabilities, k = 3) {
+  return STATIC_LABELS
     .map((label, index) => ({ label, probability: probabilities[index] }))
     .sort((a, b) => b.probability - a.probability)
     .slice(0, k);
 }
 
-// Moyenne glissante des probabilités + compteur de stabilité du top-1.
-// L'agrégation temporelle est le stabilisateur le plus efficace mesuré
-// (rapports V7 à V11) : elle remplace ensembles et TTA à coût quasi nul.
+// Moyenne glissante des probabilites.
+// L'agregation temporelle est le stabilisateur le plus efficace mesure
+// (rapports V7 a V11). Tout est compte en millisecondes et non en images : a
+// 60 images par seconde comme a 12, l'eleve tient la pose aussi longtemps.
 export class PredictionSmoother {
-  constructor(windowSize = 9) {
-    this.windowSize = windowSize;
+  constructor({ windowMs = 320, gapMs = 280 } = {}) {
+    this.windowMs = windowMs;
+    // Une image sans main (flou, doigt masque) ne doit pas tout remettre a
+    // zero : on garde l'historique tant que l'absence reste breve.
+    this.gapMs = gapMs;
     this.reset();
   }
 
   reset() {
-    this.window = [];
-    this.stableLabelIndex = -1;
-    this.stableCount = 0;
+    this.frames = [];
+    this.label = null;
+    this.since = 0;
+    this.last = 0;
   }
 
-  push(probabilities) {
-    this.window.push(probabilities);
-    if (this.window.length > this.windowSize) this.window.shift();
-    const size = probabilities.length;
-    const smoothed = new Float64Array(size);
-    for (const frame of this.window) {
-      for (let i = 0; i < size; i += 1) smoothed[i] += frame[i];
+  push(probabilities, now) {
+    if (this.frames.length && now - this.last > this.gapMs) this.reset();
+    this.last = now;
+    this.frames.push({ probabilities, now });
+    while (now - this.frames[0].now > this.windowMs) this.frames.shift();
+    const smoothed = new Float64Array(probabilities.length);
+    for (const frame of this.frames) {
+      for (let i = 0; i < smoothed.length; i += 1) smoothed[i] += frame.probabilities[i] / this.frames.length;
     }
-    for (let i = 0; i < size; i += 1) smoothed[i] /= this.window.length;
     let best = 0;
-    for (let i = 1; i < size; i += 1) if (smoothed[i] > smoothed[best]) best = i;
-    if (best === this.stableLabelIndex) {
-      this.stableCount += 1;
-    } else {
-      this.stableLabelIndex = best;
-      this.stableCount = 1;
+    for (let i = 1; i < smoothed.length; i += 1) if (smoothed[i] > smoothed[best]) best = i;
+    const label = STATIC_LABELS[best];
+    if (label !== this.label) {
+      this.label = label;
+      this.since = now;
     }
-    return { smoothed, bestIndex: best, stableCount: this.stableCount };
+    return { smoothed, label, confidence: smoothed[best], heldMs: now - this.since };
+  }
+
+  // Vrai si la main vient de disparaitre depuis trop longtemps pour l'ignorer.
+  isGone(now) {
+    return !this.frames.length || now - this.last > this.gapMs;
   }
 }

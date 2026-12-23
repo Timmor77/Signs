@@ -1,0 +1,61 @@
+/* Couleurs du drapeau sourd (Arnaud Balard) : bleu nuit, turquoise, jaune.
+   Deux regles d'emploi : une main se montre toujours sur un fond uni et
+   sature, comme en video LSF ; les formes arrondies viennent des phalanges. */
+@layer base, components, pages;
+
+@layer base {
+  :root {
+    --night: #17307f;
+    --night-deep: #101f57;
+    --turquoise: #23b5af;
+    --turquoise-soft: #d3f2ee;
+    --yellow: #ffc93d;
+    --yellow-soft: #fff0c4;
+    --mist: #eef3fb;
+    --white: #ffffff;
+    --ink: #101f57;
+    --muted: #4a5985;
+    --line: #cfdaee;
+    --good: #0a7670;
+    --bad: #b3263c;
+    --bad-soft: #fde8eb;
+
+    --font: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    --text-s: .9375rem;
+    --text-m: 1.0625rem;
+    --text-l: clamp(1.15rem, 1rem + .55vw, 1.4rem);
+    --title-s: clamp(1.35rem, 1.2rem + .7vw, 1.8rem);
+    --title-m: clamp(1.9rem, 1.4rem + 2.2vw, 3.1rem);
+    --title-l: clamp(2.7rem, 1.6rem + 4.6vw, 5.4rem);
+
+    --panel: 32px;
+    --page: 1240px;
+    --gutter: clamp(18px, 4vw, 48px);
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    color-scheme: light;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-width: 320px; background: var(--white); color: var(--ink); font: 450 var(--text-m)/1.55 var(--font); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  fieldset { border: 0; min-width: 0; }
+  legend { padding: 0; }
+  h1, h2, h3 { font-weight: 780; letter-spacing: -.025em; line-height: 1.04; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .08em; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  img, canvas, video, svg { display: block; }
+  main:focus, [tabindex="-1"]:focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--turquoise); outline-offset: 3px; }
+  ::selection { background: var(--yellow); color: var(--ink); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+}

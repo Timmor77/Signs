@@ -1,40 +1,18 @@
-# Illustrations de l'alphabet LSF (optionnelles)
+# Photos de référence de l'alphabet LSF
 
-Les fiches lettres du parcours affichent par défaut une plaque typographique.
-Pour montrer une **vraie photo** de chaque configuration de main, déposez ici les
-26 images de l'alphabet, puis activez-les.
+`a.jpg` à `z.jpg` : une photo par lettre, 200 × 150 pixels environ.
 
-## Ressources libres recommandées
+- **Source** : Wikimedia Commons, [Category:French manual alphabet](https://commons.wikimedia.org/wiki/Category:French_manual_alphabet), fichiers `LSF LettreA.jpg` à `LSF LettreZ.jpg`.
+- **Auteur** : Clairette.
+- **Licence** : CC BY-SA (2.0 FR / 3.0) et GFDL. Le crédit s'affiche à côté de chaque photo dans l'application.
 
-### 1. Set photo par lettre — Wikimedia Commons (CC BY-SA) ✅ recommandé
-- Catégorie : **Category:French manual alphabet**
-  https://commons.wikimedia.org/wiki/Category:French_manual_alphabet
-- Fichiers `LSF LettreA.jpg` … `LSF LettreZ.jpg` (JPG ~200×150), une image par lettre.
-- Auteur : **User:Clairette**. Licence : **CC BY-SA** (2.0 FR / 3.0) + GFDL.
-- Obligations : créditer l'auteur et conserver le partage à l'identique.
-  Le crédit s'affiche automatiquement sous chaque fiche (voir
-  `ALPHABET_IMAGE_CREDIT` dans `src/content/curriculum.js`).
+## À quoi elles servent
 
-### 2. Planche d'ensemble — Wikimedia Commons (Domaine public)
-- `File:Alphabet LSF.gif`
-  https://commons.wikimedia.org/wiki/File:Alphabet_LSF.gif
-- Une seule image montrant tout l'alphabet. **Domaine public** : aucune
-  contrainte. Pratique pour une page « aperçu » ou le dictionnaire.
+1. Second avis sur la fiche d'une lettre et dans les leçons, à côté de la main 3D.
+2. Repli si le navigateur ne sait pas afficher la 3D (WebGL absent).
+3. Référence des poses 3D (`src/hand/poses.js`).
+4. Contrôle indépendant de la reconnaissance : une troisième personne, jamais vue
+   à l'entraînement. `python -m ml.extract_reference_hands` en extrait les points.
 
-### À éviter pour un projet publiable
-- Set de Châlons-en-Champagne (Delarue & Michel) : **CC BY-NC-SA** — usage non
-  commercial seulement.
-- Datasets vidéo (Rosetta-LSF, MOCAP1, 40-brèves) : **CC BY-NC** — réservés à la
-  recherche, pas à l'illustration de l'UI.
-
-## Installation
-
-1. Téléchargez les 26 images depuis la catégorie Wikimedia ci-dessus.
-2. Renommez-les en minuscules : `a.jpg`, `b.jpg`, … `z.jpg`, et placez-les
-   dans ce dossier (`apps/web/public/alphabet/`).
-3. Dans `src/content/curriculum.js`, passez `ALPHABET_IMAGES_READY` à `true`.
-4. Les fiches lettres afficheront la photo (repli automatique sur la plaque si
-   `false`). Adaptez `ALPHABET_IMAGE_CREDIT` si vous changez de source.
-
-> Vérifiez toujours la licence sur la page de description du fichier avant de
-> l'ajouter : elle prime sur ce résumé.
+Attention en cherchant d'autres images : beaucoup de tableaux en ligne montrent
+l'alphabet américain (ASL). G, H, J, M, N, T et X y sont différents.
