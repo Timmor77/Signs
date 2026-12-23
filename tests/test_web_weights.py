@@ -41,5 +41,10 @@ def test_web_weights_match_the_onnx_model():
     features = np.random.default_rng(3).normal(0, 1, size=(200, 84)).astype(np.float32)
     session = ort.InferenceSession(str(WEB_DIR / "static-alphabet.onnx"), providers=["CPUExecutionProvider"])
     expected = np.asarray(session.run(None, {session.get_inputs()[0].name: features})[1])
-    actual = forward(manifest["weights"]["layers"], np.frombuffer(payload, dtype="<f4"), features)
-    np.testing.assert_allclose(actual, expected, atol=2e-6)
+    # En double precision, notre calcul donne le meme resultat sur tous les
+    # processeurs. ONNX Runtime arrondit en simple precision : l'ecart vaut
+    # quelques 1e-6 et change selon la machine. Des poids en demi-precision
+    # donneraient deja 8e-3.
+    values = np.frombuffer(payload, dtype="<f4").astype(np.float64)
+    actual = forward(manifest["weights"]["layers"], values, features.astype(np.float64))
+    np.testing.assert_allclose(actual, expected, atol=2e-5)
