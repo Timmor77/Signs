@@ -12,6 +12,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
+from .messages import message
 from .models import Attempt, Course, Lesson, LessonProgress, LetterProgress, PracticeDay, Profile, ReviewItem
 from .serializers import (
     AttemptCreateSerializer,
@@ -70,7 +71,7 @@ def register(request):
             Profile.objects.create(user=user)
     except IntegrityError:
         # Deux inscriptions simultanees avec la meme adresse.
-        return Response({"detail": "Un compte existe déjà avec cette adresse."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"detail": message("Un compte existe déjà avec cette adresse.")}, status=status.HTTP_400_BAD_REQUEST)
     login(request, user)
     return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 
@@ -85,7 +86,7 @@ def login_view(request):
         data = serializer.validated_data
         user = authenticate(request, username=data["email"].strip().lower(), password=data["password"])
     if not user:
-        return Response({"detail": "Adresse ou mot de passe incorrect."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"detail": message("Adresse ou mot de passe incorrect.")}, status=status.HTTP_400_BAD_REQUEST)
     Profile.objects.get_or_create(user=user)
     login(request, user)
     return Response(UserSerializer(user).data)
@@ -206,7 +207,7 @@ def update_progress(request, lesson_id):
     with transaction.atomic():
         entry = LessonProgress.objects.select_for_update().filter(user=request.user, lesson_id=lesson_id).first()
         if not entry:
-            return Response({"detail": "Leçon introuvable."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": message("Leçon introuvable.")}, status=status.HTTP_404_NOT_FOUND)
         allowed = {key: value for key, value in request.data.items() if key in {"status", "current_step", "score", "mastery"}}
         serializer = ProgressSerializer(entry, data=allowed, partial=True)
         serializer.is_valid(raise_exception=True)

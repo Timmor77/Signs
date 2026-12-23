@@ -1,12 +1,15 @@
 import os
+import re
 import subprocess
 import sys
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from django.core.cache import cache
 from django.core.management import call_command
 from django.utils import timezone
+from learning.messages import ENGLISH
 from learning.models import Attempt, LessonProgress, LetterProgress, ReviewItem
 
 
@@ -236,6 +239,30 @@ def test_practice_belongs_to_its_owner(client):
     assert put_practice(client, letters={"A": letter()}).status_code == 403
     sign_up(client, email="noe@example.com")
     assert client.get("/api/progress/").json()["letters"] == {}
+
+
+# Phrases affichees telles quelles dans la fenetre de compte.
+@pytest.mark.parametrize("path, data, french, english", [
+    ("login", {"email": "x@example.com", "password": "faux"}, "Adresse ou mot de passe incorrect.", "Incorrect address or password."),
+    ("register", {"email": "x"}, "Cette adresse e-mail n’est pas valide.", "This email address is not valid."),
+    ("register", {}, "Adresse e-mail requise.", "An email address is required."),
+    # Messages de Django et de DRF.
+    ("register", {"password": "password12"}, "Ce mot de passe est trop courant.", "This password is too common."),
+    ("register", {"password": ""}, "Ce champ ne peut être vide.", "This field may not be blank."),
+])
+def test_account_errors_follow_the_interface_language(client, path, data, french, english):
+    if path == "register" and data:
+        data = {"email": "lou@example.com", "password": "UnMotDePasse!2026", **data}
+    for language, expected in [("fr", french), ("en", english), ("de", french), (None, french)]:
+        headers = {"Accept-Language": language} if language else {}
+        response = client.post(f"/api/auth/{path}/", data, content_type="application/json", headers=headers)
+        assert response.status_code == 400
+        assert response.json()["detail"] == expected
+
+
+def test_every_project_message_has_an_english_version():
+    used = {text for path in Path("apps/api/learning").glob("*.py") for text in re.findall(r'\bmessage\("([^"]+)"\)', path.read_text(encoding="utf-8"))}
+    assert used == set(ENGLISH)
 
 
 def test_catalog_does_not_query_once_per_lesson(client, django_assert_max_num_queries):

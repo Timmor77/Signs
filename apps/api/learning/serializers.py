@@ -3,6 +3,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as PasswordError
 from rest_framework import serializers
 
+from .messages import message
 from .models import Attempt, Course, Lesson, LessonProgress, LetterProgress, Profile
 
 
@@ -17,14 +18,14 @@ class UserSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.Serializer):
     # 150 : le compte est identifie par l'adresse, et `username` s'arrete la.
-    email = serializers.EmailField(max_length=150, error_messages={"required": "Adresse e-mail requise.", "invalid": "Cette adresse e-mail n’est pas valide."})
-    password = serializers.CharField(trim_whitespace=False, max_length=128, error_messages={"required": "Mot de passe requis."})
+    email = serializers.EmailField(max_length=150, error_messages={"required": message("Adresse e-mail requise."), "invalid": message("Cette adresse e-mail n’est pas valide.")})
+    password = serializers.CharField(trim_whitespace=False, max_length=128, error_messages={"required": message("Mot de passe requis.")})
     first_name = serializers.CharField(required=False, allow_blank=True, default="", max_length=150)
 
     def validate_email(self, value):
         email = value.lower()
         if User.objects.filter(username=email).exists():
-            raise serializers.ValidationError("Un compte existe déjà avec cette adresse.")
+            raise serializers.ValidationError(message("Un compte existe déjà avec cette adresse."))
         return email
 
     def validate(self, attrs):
@@ -90,12 +91,12 @@ class PracticeSerializer(serializers.Serializer):
 
     def validate_letters(self, value):
         if any(len(letter) != 1 or not "A" <= letter <= "Z" for letter in value):
-            raise serializers.ValidationError("Une lettre de A à Z est attendue.")
+            raise serializers.ValidationError(message("Une lettre de A à Z est attendue."))
         return value
 
     def validate_days(self, value):
         if len(value) > 3660:
-            raise serializers.ValidationError("Trop de jours.")
+            raise serializers.ValidationError(message("Trop de jours."))
         field = serializers.DateField()
         return {field.to_internal_value(day): seconds for day, seconds in value.items()}
 
@@ -115,5 +116,5 @@ class AttemptCreateSerializer(serializers.ModelSerializer):
 
     def validate_confidence(self, value):
         if value is not None and not 0 <= value <= 1:
-            raise serializers.ValidationError("La confiance doit être comprise entre 0 et 1.")
+            raise serializers.ValidationError(message("La confiance doit être comprise entre 0 et 1."))
         return value
