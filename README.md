@@ -212,6 +212,7 @@ Then set the variables documented in `apps/api/.env.example`.
 - The dev server is pinned to port 4173 because Django only trusts writes from that origin (`CORS_ALLOWED_ORIGINS`).
 - After changing the ONNX model, run `python -m ml.export_web_weights`: the browser reads the raw weights, not the ONNX file.
 - `cd apps/web && npm run evaluate` measures the shipped recognition code on the bundled reference hands.
+- http://localhost:4173/illustrations/ (development only) shows and exports the illustrations in `apps/web/public/illustrations/`, drawn with the 3D hand.
 - The camera needs a secure context: `localhost` works, a bare LAN IP over HTTP will not.
 
 </details>

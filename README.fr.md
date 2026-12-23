@@ -212,6 +212,7 @@ Utilisez ensuite les variables documentées dans `apps/api/.env.example`.
 - Le serveur de développement est fixé au port 4173, seul autorisé en écriture par Django (`CORS_ALLOWED_ORIGINS`).
 - Après un changement du modèle ONNX, lancez `python -m ml.export_web_weights` : le navigateur lit les poids bruts, pas le fichier ONNX.
 - `cd apps/web && npm run evaluate` mesure le code de reconnaissance livré sur les mains de référence du dépôt.
+- http://localhost:4173/illustrations/ (en développement) affiche et exporte les illustrations de `apps/web/public/illustrations/`, dessinées avec la main 3D.
 - La caméra exige un contexte sécurisé : `localhost` fonctionne, une IP locale en HTTP non.
 
 </details>

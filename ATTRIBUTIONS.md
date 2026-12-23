@@ -23,7 +23,8 @@ prime sur ce résumé.
 - **Obligations** : créditer l'auteur et conserver le partage à l'identique
   (share-alike) pour toute œuvre dérivée de ces images. Le crédit s'affiche
   dans l'application à côté de chaque photo et dans la page « À propos ».
-- **Dérivés** : les poses des mains 3D (`apps/web/src/hand/poses.js`) et les
+- **Dérivés** : les poses des mains 3D (`apps/web/src/hand/poses.js`), les
+  illustrations qui en sont tirées (`apps/web/public/illustrations/`) et les
   points de repère `apps/web/tests/fixtures/reference-hands.json` ont été
   établis à partir de ces photos. Le crédit et le partage à l'identique
   s'appliquent aussi à eux.
