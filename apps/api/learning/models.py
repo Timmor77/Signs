@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
 
@@ -77,7 +79,39 @@ class Attempt(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class LetterProgress(models.Model):
+    """Boite de Leitner d'une lettre. Les regles sont cote client (progress.js) ;
+    le serveur conserve l'etat pour le retrouver sur un autre appareil."""
+
+    MAX_BOX = 5
+    KNOWN_BOX = 3
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="letter_progress")
+    letter = models.CharField(max_length=1)
+    box = models.PositiveSmallIntegerField(default=0)
+    due_on = models.DateField()
+    successes = models.PositiveIntegerField(default=0)
+    # Horloge de l'appareil, en millisecondes : departage deux appareils.
+    practiced_at = models.BigIntegerField(default=0)
+
+    class Meta:
+        ordering = ["letter"]
+        constraints = [models.UniqueConstraint(fields=["user", "letter"], name="unique_user_letter")]
+
+
+class PracticeDay(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="practice_days")
+    day = models.DateField()
+    seconds = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["day"]
+        constraints = [models.UniqueConstraint(fields=["user", "day"], name="unique_user_practice_day")]
+
+
 class ReviewItem(models.Model):
+    INTERVALS = (1, 3, 7, 14, 30)
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="review_items")
     lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="review_items")
     due_at = models.DateTimeField()
@@ -87,4 +121,10 @@ class ReviewItem(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "lesson"], name="unique_user_lesson_review")]
+
+    def schedule_next(self, now):
+        """Chaque passage reussi eloigne le suivant, comme pour les lettres."""
+        self.interval_days = self.INTERVALS[min(self.repetitions, len(self.INTERVALS) - 1)]
+        self.repetitions += 1
+        self.due_at = now + timedelta(days=self.interval_days)
 

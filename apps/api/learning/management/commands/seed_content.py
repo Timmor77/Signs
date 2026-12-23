@@ -3,18 +3,18 @@ from learning.models import Course, Lesson
 
 
 LESSONS = [
-    ("bienvenue-lsf", "Bienvenue en LSF", "Comprendre la langue et sa culture", 8),
-    ("premiers-gestes", "Premiers gestes", "Posture, regard et espace", 10),
-    ("formes-base", "Formes de base", "Préparer sa main avec précision", 10),
-    ("alphabet-lsf", "Alphabet LSF", "Les formes de main essentielles", 12),
-    ("lettres-a-f", "Lettres A à F", "Observer puis reproduire", 12),
-    ("lettres-g-l", "Lettres G à L", "Gagner en fluidité", 12),
-    ("lettres-m-r", "Lettres M à R", "Affiner les positions", 12),
-    ("lettres-s-z", "Lettres S à Z", "Maîtriser l’alphabet", 14),
-    ("nombres", "Nombres essentiels", "Compter et quantifier", 12),
-    ("se-presenter", "Se présenter", "Nom, âge et informations simples", 15),
-    ("vocabulaire", "Vocabulaire quotidien", "Les signes les plus utiles", 18),
-    ("revision", "Révision guidée", "Consolider les acquis", 10),
+    ("bienvenue-lsf", "Bienvenue en LSF", "La langue et son histoire", 4),
+    ("premiers-gestes", "Premiers gestes", "Se placer et bien cadrer sa main", 3),
+    ("formes-base", "Formes de base", "Le poing, la main à plat, la main arrondie", 5),
+    ("alphabet-lsf", "Alphabet LSF", "Vue d’ensemble des 26 lettres", 5),
+    ("lettres-a-f", "Lettres A à F", "Dont deux lettres de profil", 8),
+    ("lettres-g-l", "Lettres G à L", "Dont le H, propre à la LSF", 8),
+    ("lettres-m-r", "Lettres M à R", "Changer l’orientation de la main", 8),
+    ("lettres-s-z", "Lettres S à Z", "Les plus faciles à confondre", 10),
+    ("nombres", "Compter jusqu’à neuf", "Le pouce d’abord", 5),
+    ("se-presenter", "Se présenter", "Épeler son prénom", 6),
+    ("vocabulaire", "Épeler des mots", "Enchaîner les lettres sans s’arrêter", 8),
+    ("revision", "Révision guidée", "Les lettres qui se ressemblent", 8),
 ]
 
 

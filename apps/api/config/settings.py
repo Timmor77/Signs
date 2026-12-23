@@ -1,10 +1,16 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "development-only-change-me")
+DEVELOPMENT_KEY = "development-only-change-me"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", DEVELOPMENT_KEY)
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
+if not DEBUG and SECRET_KEY == DEVELOPMENT_KEY:
+    # Cette cle est publique : elle permettrait de forger des sessions.
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY est obligatoire quand DJANGO_DEBUG=0.")
 ALLOWED_HOSTS = [host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")]
 
 INSTALLED_APPS = [
@@ -76,6 +82,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_THROTTLE_RATES": {"auth": os.getenv("AUTH_THROTTLE", "20/min")},
 }
 
 CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:4173,http://127.0.0.1:4173").split(",")]
