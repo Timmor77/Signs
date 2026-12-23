@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { letterPhoto } from "../content/letters.js";
-import { useStore } from "../store.js";
+import { useStore, useTexts } from "../store.js";
 import { EYE, euler, handJoints, motionPose, placer, planTransition, rotate } from "./kinematics.js";
 import { LETTER_POSES, MOTIONS, MOTION_DETAILS, NUMBER_POSES, REST } from "./poses.js";
 import { getRenderer } from "./renderer.js";
@@ -148,6 +148,7 @@ function outOfTime(now) {
 // - `applause` : la main ouverte pivote, comme on applaudit en LSF.
 export function Hand({ sign, label, turnable = false, lift = 0, aside = 0, moving = true, applause = false, floating = applause, flip = false, className = "" }) {
   const canvasRef = useRef(null);
+  const t = useTexts().hand;
   const { preferences } = useStore();
   const mirrored = (preferences.hand === "gauche") !== flip;
   const scene = useRef(null);
@@ -293,10 +294,10 @@ export function Hand({ sign, label, turnable = false, lift = 0, aside = 0, movin
   // lecteurs d'ecran l'ignorent.
   const decorative = label === "";
   const steerable = turnable && !decorative;
-  const description = label ?? (sign ? `Main formant ${/\d/.test(sign) ? "le chiffre" : "la lettre"} ${sign}` : "Main ouverte");
+  const description = label ?? (!sign ? t.open : /\d/.test(sign) ? t.number(sign) : t.letter(sign));
   const spoken = decorative
     ? { "aria-hidden": true }
-    : { role: "img", "aria-label": steerable ? `${description}. Flèches du clavier pour la faire tourner.` : description };
+    : { role: "img", "aria-label": steerable ? `${description}. ${t.turn}` : description };
   if (!getRenderer()) {
     return LETTER_POSES[sign]
       ? <img className={`hand hand-photo ${className}`} src={letterPhoto(sign)} alt={description} aria-hidden={decorative || undefined} />
@@ -317,9 +318,10 @@ export function Hand({ sign, label, turnable = false, lift = 0, aside = 0, movin
 
 // Paumes de face, les pouces se regardent, qu'on soit droitier ou gaucher.
 export function Applause() {
+  const t = useTexts().hand;
   const rightHanded = useStore().preferences.hand !== "gauche";
   return (
-    <div className="applause" role="img" aria-label="Applaudissements en langue des signes : deux mains ouvertes qui pivotent">
+    <div className="applause" role="img" aria-label={t.applause}>
       <Hand applause flip={rightHanded} label="" /><Hand applause flip={!rightHanded} label="" />
     </div>
   );

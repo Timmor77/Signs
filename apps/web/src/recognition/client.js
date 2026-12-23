@@ -1,5 +1,6 @@
 // Acces au moteur depuis l'interface. Un seul moteur pour toute la visite :
 // quitter puis rouvrir la camera ne recharge rien.
+import { texts } from "../store.js";
 import { createEngine } from "./engine.js";
 
 const base = () => new URL(import.meta.env.BASE_URL, window.location.href).href;
@@ -19,7 +20,7 @@ async function startWorker() {
     if (data.error) call.reject(new Error(data.error));
     else call.resolve(data.value);
   };
-  worker.onerror = (event) => fail(event.message || "Worker interrompu");
+  worker.onerror = (event) => fail(event.message || texts().console.workerStopped);
   const send = (message, transfer = []) => new Promise((resolve, reject) => {
     nextId += 1;
     pending.set(nextId, { resolve, reject });
@@ -47,7 +48,7 @@ async function start() {
     try {
       return await startWorker();
     } catch (error) {
-      console.warn("Reconnaissance en worker impossible, repli sur la page", error);
+      console.warn(texts().console.noWorker, error);
     }
   }
   const engine = await createEngine(base());

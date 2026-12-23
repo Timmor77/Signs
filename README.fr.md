@@ -20,9 +20,9 @@
 
 **100 % local · aucune image ne quitte l'appareil · suit une caméra à 60 i/s**
 
-### [▶ Essayer la démo en ligne](https://timmor77.github.io/Signs/)
+### [▶ Essayer la démo en ligne](https://timmor77.github.io/Signs/?lang=fr)
 
-<sub>Fonctionne sans backend : la reconnaissance est côté client, la démo est donc la vraie application. Nécessite une webcam ; la progression reste dans votre navigateur.</sub>
+<sub>Fonctionne sans backend : la reconnaissance est côté client, la démo est donc la vraie application. Nécessite une webcam ; la progression reste dans votre navigateur. Interface en français et en anglais.</sub>
 
 **Français** · [English](README.md)
 
@@ -49,6 +49,7 @@ Ce n'est pas un produit commercial ni une promesse de « traduire la LSF ». C'e
 | 🧭 | **Un coach, pas une note** | Si la lettre est fausse, chaque doigt est comparé à la pose attendue et une seule consigne s'affiche : « Tendez l'index et le majeur ». Sans aucune donnée d'entraînement supplémentaire. |
 | 📚 | **Un vrai parcours** | 12 leçons courtes, des quiz visuels, des comparaisons entre lettres proches et des mots entiers à épeler. Rien n'est verrouillé. |
 | 🔁 | **Révisions espacées** | Les lettres reviennent après 1, 3, 7, 14 puis 30 jours, tant que vous les retrouvez sans modèle. L'alphabet se colore à mesure que vous apprenez. |
+| 🌍 | **Français et anglais** | Toute l'interface et toutes les leçons existent dans les deux langues ; les signes restent ceux de la LSF. Le bouton FR / EN retient votre choix, et un lien peut fixer la langue : `?lang=fr` ou `?lang=en`. Changer de langue ne touche pas à la progression. |
 | 🔒 | **Vie privée par conception** | La caméra ne transmet rien, et le site publié embarque une politique de sécurité (CSP) qui fait refuser au navigateur tout envoi vers un autre serveur. |
 | 👤 | **Compte facultatif** | Tout le parcours fonctionne sans : la progression reste sur l'appareil et remonte au compte à l'inscription, jamais perdue en silence. Le compte ajoute l'API Django REST, qui synchronise leçons, lettres et jours de pratique entre appareils. |
 
@@ -210,6 +211,7 @@ Utilisez ensuite les variables documentées dans `apps/api/.env.example`.
 
 - Les binaires MediaPipe sont copiés automatiquement par `npm run dev` / `npm run build` (voir `apps/web/scripts/prepare-assets.mjs`). Ils ne sont pas versionnés.
 - Le serveur de développement est fixé au port 4173, seul autorisé en écriture par Django (`CORS_ALLOWED_ORIGINS`).
+- Chaque texte a une version `fr` et une version `en`, côte à côte : `apps/web/src/texts.js` pour l'interface, `apps/web/src/content/` pour les leçons, `apps/web/src/recognition/coach.js` pour les conseils en direct. `npm test` échoue si l'une manque.
 - Après un changement du modèle ONNX, lancez `python -m ml.export_web_weights` : le navigateur lit les poids bruts, pas le fichier ONNX.
 - `cd apps/web && npm run evaluate` mesure le code de reconnaissance livré sur les mains de référence du dépôt.
 - http://localhost:4173/illustrations/ (en développement) affiche et exporte les illustrations de `apps/web/public/illustrations/`, dessinées avec la main 3D.

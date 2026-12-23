@@ -6,10 +6,11 @@ import { EXPECTED, coachLetter, measureHand } from "../src/recognition/coach.js"
 
 const { hands } = JSON.parse(readFileSync(new URL("./fixtures/reference-hands.json", import.meta.url)));
 const points = (list) => list.map(([x, y, z]) => ({ x, y, z }));
+const tip = (letter, hand, read, language = "fr") => coachLetter(letter, hand, read, language).tip;
 const measure = (letter) => measureHand(points(hands[letter].world), points(hands[letter].image), hands[letter].aspect);
 
 test("chaque lettre a un attendu pour les quatre doigts", () => {
-  assert.deepEqual(Object.keys(EXPECTED).sort(), Object.keys(LETTERS).sort());
+  assert.deepEqual(Object.keys(EXPECTED).sort(), Object.keys(LETTERS.fr).sort());
   for (const states of Object.values(EXPECTED)) assert.equal(states.length, 4);
 });
 
@@ -17,26 +18,33 @@ test("chaque lettre a un attendu pour les quatre doigts", () => {
 test("le coach ne corrige aucun doigt sur la photo de la bonne lettre", () => {
   const complaints = {};
   for (const letter of Object.keys(hands).filter((name) => name !== "Q")) {
-    const wrong = coachLetter(letter, measure(letter), letter).fingers.filter((finger) => !finger.ok);
+    const wrong = coachLetter(letter, measure(letter), letter, "fr").fingers.filter((finger) => !finger.ok);
     if (wrong.length) complaints[letter] = wrong.map((finger) => finger.name);
   }
   assert.deepEqual(complaints, {});
 });
 
 test("il nomme les doigts a changer", () => {
-  assert.equal(coachLetter("V", measure("S"), "S").tip, "Tendez l’index et le majeur.");
-  assert.equal(coachLetter("S", measure("L"), "L").tip, "Repliez l’index dans la paume.");
-  assert.equal(coachLetter("W", measure("V"), "V").tip, "Tendez l’annulaire.");
-  assert.equal(coachLetter("I", measure("Y"), "Y").tip, "Repliez le pouce sur les doigts.");
+  assert.equal(tip("V", measure("S"), "S"), "Tendez l’index et le majeur.");
+  assert.equal(tip("S", measure("L"), "L"), "Repliez l’index dans la paume.");
+  assert.equal(tip("W", measure("V"), "V"), "Tendez l’annulaire.");
+  assert.equal(tip("I", measure("Y"), "Y"), "Repliez le pouce sur les doigts.");
+});
+
+test("la meme consigne existe en anglais", () => {
+  assert.equal(tip("V", measure("S"), "S", "en"), "Straighten the index and middle fingers.");
+  assert.equal(tip("S", measure("L"), "L", "en"), "Fold the index finger into the palm.");
+  assert.equal(tip("B", measure("S"), "S", "en"), "Straighten the index, middle, ring and little fingers.");
+  assert.equal(coachLetter("V", measure("S"), "S", "en").fingers[0].name, "index finger");
 });
 
 test("a doigts egaux, il explique la confusion", () => {
-  assert.match(coachLetter("A", measure("A"), "S").tip, /pouce/);
-  assert.match(coachLetter("R", measure("U"), "U").tip, /Croisez/);
-  assert.match(coachLetter("M", { ...measure("B") }, "B").tip, /sur le côté/);
+  assert.match(tip("A", measure("A"), "S"), /pouce/);
+  assert.match(tip("R", measure("U"), "U"), /Croisez/);
+  assert.match(tip("M", { ...measure("B") }, "B"), /sur le côté/);
 });
 
 test("sans mesure, il se tait", () => {
   assert.equal(measureHand(null, null, 1), null);
-  assert.equal(coachLetter("A", null, "S"), null);
+  assert.equal(coachLetter("A", null, "S", "fr"), null);
 });

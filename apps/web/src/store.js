@@ -4,7 +4,9 @@
 // la progression d'une personne n'atterrit jamais dans le compte d'une autre.
 import { useSyncExternalStore } from "react";
 import { FALLBACK_LESSONS } from "./content/catalog.js";
+import { pickLanguage, withLanguage } from "./i18n.js";
 import { EMPTY_PROGRESS, completeLesson, sanitizeProgress } from "./progress.js";
+import { TEXTS } from "./texts.js";
 
 const GUEST = "signs.v2";
 const LEGACY = "signs.progress.v1";
@@ -30,7 +32,12 @@ function readGuest() {
 
 const keyOf = (owner) => (owner ? `${GUEST}.${owner}` : GUEST);
 
-let state = { owner: null, progress: readGuest(), preferences: { ...DEFAULTS, ...read(PREFERENCES) } };
+const preferences = { ...DEFAULTS, ...read(PREFERENCES) };
+// `language` est la langue affichee, `preferences.language` le choix fait avec le
+// bouton : ouvrir un lien ?lang=en n'efface pas ce choix.
+const language = pickLanguage({ search: globalThis.location?.search, saved: preferences.language, browser: globalThis.navigator?.language });
+
+let state = { owner: null, progress: readGuest(), preferences, language };
 const listeners = new Set();
 
 function set(next) {
@@ -58,6 +65,16 @@ export function updatePreferences(change) {
   write(PREFERENCES, preferences);
   set({ preferences });
 }
+
+export function setLanguage(next) {
+  updatePreferences({ language: next });
+  set({ language: next });
+  window.history.replaceState(window.history.state, "", withLanguage(window.location.href, next));
+}
+
+// Les textes de l'interface dans la langue affichee, hors et dans un composant.
+export const texts = () => TEXTS[state.language];
+export const useTexts = () => TEXTS[useStore().language];
 
 export const guestProgress = readGuest;
 

@@ -3,19 +3,16 @@ import { CameraSlash, Check, Eye, EyeSlash, SkipForward, VideoCamera } from "@ph
 import { LETTERS } from "../content/letters.js";
 import { Applause, Hand } from "../hand/Hand.jsx";
 import { addPractice, recordLetter } from "../progress.js";
+import { coachLetter } from "../recognition/coach.js";
 import { isDynamic } from "../recognition/staticAlphabet.js";
 import { useRecognition } from "../recognition/useRecognition.js";
-import { updatePreferences, updateProgress, useStore } from "../store.js";
+import { updatePreferences, updateProgress, useStore, useTexts } from "../store.js";
 
 // Le temps de voir que c'est gagne avant de passer a la lettre suivante.
 const CELEBRATION_MS = 1000;
 
-const CAMERA_ERRORS = {
-  NotAllowedError: ["La caméra est bloquée", "Autorisez-la dans la barre d’adresse du navigateur, puis réessayez."],
-  NotFoundError: ["Aucune caméra trouvée", "Branchez une webcam, ou ouvrez cette page sur un téléphone."],
-  NotReadableError: ["La caméra est déjà utilisée", "Fermez l’application qui s’en sert (visio, autre onglet), puis réessayez."],
-  insecure: ["Connexion non sécurisée", "Le navigateur n’ouvre la caméra qu’en HTTPS ou sur localhost."],
-};
+// Les refus que l'interface sait expliquer (textes : session.errors).
+const CAMERA_ERRORS = ["NotAllowedError", "NotFoundError", "NotReadableError", "insecure"];
 
 function useCamera(videoRef) {
   const [status, setStatus] = useState("idle");
@@ -45,7 +42,7 @@ function useCamera(videoRef) {
       return true;
     } catch (error) {
       close();
-      if (alive.current) setStatus(CAMERA_ERRORS[error.name] ? error.name : "NotReadableError");
+      if (alive.current) setStatus(CAMERA_ERRORS.includes(error.name) ? error.name : "NotReadableError");
       return false;
     }
   }, [close, videoRef]);
@@ -60,9 +57,10 @@ function useCamera(videoRef) {
 
 // Les quatre doigts longs, a hauteur reelle : plein quand la position convient.
 function FingerCheck({ fingers }) {
+  const t = useTexts().session;
   const missing = fingers.filter((finger) => !finger.ok).map((finger) => finger.name);
   return (
-    <div className="finger-check" role="img" aria-label={missing.length ? `À corriger : ${missing.join(", ")}` : "Les quatre doigts sont bien placés"}>
+    <div className="finger-check" role="img" aria-label={missing.length ? t.fingersWrong(missing.join(", ")) : t.fingersOk}>
       {fingers.map((finger) => <span key={finger.name} className={finger.ok ? "is-ok" : ""} title={finger.name} />)}
     </div>
   );
@@ -81,38 +79,38 @@ function useSteady(value, delay = 350) {
   return value.tone === "ok" ? value : steady.tone === "ok" ? value : steady;
 }
 
-function message({ result, target, celebrating, hidden }) {
-  if (celebrating) return { tone: "ok", title: `${target}, c’est validé`, detail: "" };
+function message(t, { result, advice, target, celebrating, hidden }) {
+  if (celebrating) return { tone: "ok", title: t.won(target), detail: "" };
   if (!result.hand) {
     return result.lost
-      ? { tone: "warn", title: "Main perdue de vue", detail: "Ouvrez la main à plat une seconde, elle sera reprise." }
-      : { tone: "", title: "Montrez votre main", detail: "Entière dans l’image, poignet compris." };
+      ? { tone: "warn", title: t.lost, detail: t.lostDetail }
+      : { tone: "", title: t.noHand, detail: t.noHandDetail };
   }
-  if (result.matching) return { tone: "ok", title: "C’est la bonne lettre", detail: "Tenez la pose." };
-  if (result.letter === target) return { tone: "", title: "Presque", detail: result.coach?.tip ?? "Marquez davantage la forme." };
-  const detail = result.coach?.tip ?? (hidden ? "Affichez le modèle si vous bloquez." : "Comparez avec le modèle, doigt par doigt.");
-  return { tone: "", title: `Je lis un ${result.letter}`, detail };
+  if (result.matching) return { tone: "ok", title: t.right, detail: t.rightDetail };
+  if (result.letter === target) return { tone: "", title: t.almost, detail: advice?.tip ?? t.almostDetail };
+  return { tone: "", title: t.wrong(result.letter), detail: advice?.tip ?? (hidden ? t.wrongHidden : t.wrongDetail) };
 }
 
 function Summary({ results, title, onRestart, onDone, doneLabel }) {
+  const t = useTexts().session;
   const learned = results.filter((entry) => !entry.skipped);
   const skipped = results.filter((entry) => entry.skipped);
   return (
     <section className="session-summary" aria-labelledby="summary-title">
       <Applause />
-      <h2 id="summary-title" tabIndex={-1} ref={(node) => node?.focus({ preventScroll: true })}>{title ?? (learned.length > 1 ? `${learned.length} lettres validées` : learned.length ? "Lettre validée" : "Série terminée")}</h2>
+      <h2 id="summary-title" tabIndex={-1} ref={(node) => node?.focus({ preventScroll: true })}>{title ?? t.summary(learned.length)}</h2>
       <ul className="summary-letters">
         {results.map((entry, i) => (
           <li key={i} className={entry.skipped ? "is-skipped" : ""}>
             <strong>{entry.letter}</strong>
-            <span>{entry.skipped ? (isDynamic(entry.letter) ? "vue" : "passée") : `${entry.seconds.toFixed(1).replace(".", ",")} s`}</span>
+            <span>{!entry.skipped ? t.seconds(entry.seconds) : isDynamic(entry.letter) ? t.seen : t.skipped}</span>
           </li>
         ))}
       </ul>
-      {skipped.some((entry) => !isDynamic(entry.letter)) && <p>Les lettres passées reviendront dans vos révisions.</p>}
+      {skipped.some((entry) => !isDynamic(entry.letter)) && <p>{t.comeBack}</p>}
       <div className="actions">
-        <button className="button is-yellow" onClick={onRestart}>Recommencer</button>
-        {onDone && <button className="button is-ghost-light" onClick={onDone}>{doneLabel ?? "Terminer"}</button>}
+        <button className="button is-yellow" onClick={onRestart}>{t.again}</button>
+        {onDone && <button className="button is-ghost-light" onClick={onDone}>{doneLabel ?? t.finish}</button>}
       </div>
     </section>
   );
@@ -123,7 +121,8 @@ function Summary({ results, title, onRestart, onDone, doneLabel }) {
 // - `endless` : pas de fin, on choisit la lettre qu'on veut ;
 // - `onDone`  : bouton de sortie du bilan.
 export function CameraSession({ letters, memory = false, endless = false, title, onDone, doneLabel }) {
-  const { preferences } = useStore();
+  const { preferences, language } = useStore();
+  const t = useTexts().session;
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState([]);
   const [celebrating, setCelebrating] = useState(false);
@@ -208,23 +207,24 @@ export function CameraSession({ letters, memory = false, endless = false, title,
     window.setTimeout(begin, 0);
   };
 
-  const coach = useSteady(message({ result, target, celebrating, hidden: !showModel }));
+  const advice = coachLetter(target, result.measure, result.letter, language);
+  const coach = useSteady(message(t, { result, advice, target, celebrating, hidden: !showModel }));
 
   if (finished) return <Summary results={results} title={title} onRestart={restart} onDone={onDone} doneLabel={doneLabel} />;
 
   const live = camera.status === "live";
-  const problem = CAMERA_ERRORS[camera.status];
+  const problem = t.errors[camera.status];
   const position = index % letters.length;
 
   return (
     <div className="session">
-      <ol ref={trackRef} className="session-track" aria-label="Lettres de la série">
+      <ol ref={trackRef} className="session-track" aria-label={t.letters}>
         {letters.map((letter, i) => {
           const state = i === position ? "is-now" : !endless && i < position ? (results[i]?.skipped ? "is-skipped" : "is-done") : "";
           return (
             <li key={i}>
               <button className={state} aria-current={i === position ? "step" : undefined} disabled={!endless && i !== position} onClick={() => jump(i)}>
-                {state === "is-done" ? <><Check weight="bold" aria-hidden="true" /><span className="sr-only">{letter} validée</span></> : letter}
+                {state === "is-done" ? <><Check weight="bold" aria-hidden="true" /><span className="sr-only">{t.validated(letter)}</span></> : letter}
               </button>
             </li>
           );
@@ -234,22 +234,22 @@ export function CameraSession({ letters, memory = false, endless = false, title,
       <div className="session-grid">
         <div className="stage-frame">
           <div ref={stageRef} className={`stage ${live ? "is-live" : ""} ${celebrating ? "is-won" : ""}`}>
-            <video ref={videoRef} playsInline muted onLoadedMetadata={syncRatio} onResize={syncRatio} aria-label="Image de votre caméra, en miroir" />
+            <video ref={videoRef} playsInline muted onLoadedMetadata={syncRatio} onResize={syncRatio} aria-label={t.video} />
             <canvas ref={canvasRef} aria-hidden="true" />
-            {live ? result.fps > 0 && <span className="stage-rate">{result.fps} images/s</span> : (
+            {live ? result.fps > 0 && <span className="stage-rate">{t.rate(result.fps)}</span> : (
               <div className="stage-door">
                 {problem ? <CameraSlash size={40} aria-hidden="true" /> : <VideoCamera size={40} aria-hidden="true" />}
-                <strong>{problem?.[0] ?? "Prêt à signer ?"}</strong>
-                <p>{problem?.[1] ?? "L’image est analysée sur votre appareil. Elle n’est ni envoyée, ni enregistrée."}</p>
+                <strong>{problem?.title ?? t.ready}</strong>
+                <p>{problem?.detail ?? t.privacy}</p>
                 <button className="button is-yellow" onClick={begin} disabled={camera.status === "loading"}>
-                  {camera.status === "loading" ? "Ouverture…" : problem ? "Réessayer" : "Activer la caméra"}
+                  {camera.status === "loading" ? t.opening : problem ? t.retry : t.open}
                 </button>
               </div>
             )}
             {modelStatus === "error" && (
               <div className="stage-error" role="alert">
-                <p>La reconnaissance n’a pas pu se charger. Vérifiez votre connexion.</p>
-                <button className="button is-small is-yellow" onClick={() => recognition.retry().then(() => live && recognition.start(videoRef.current, canvasRef.current))}>Recharger</button>
+                <p>{t.failed}</p>
+                <button className="button is-small is-yellow" onClick={() => recognition.retry().then(() => live && recognition.start(videoRef.current, canvasRef.current))}>{t.reload}</button>
               </div>
             )}
           </div>
@@ -259,36 +259,36 @@ export function CameraSession({ letters, memory = false, endless = false, title,
                 <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle cx="32" cy="32" r="28" pathLength="1" /></svg>
                 {celebrating ? <Check weight="bold" aria-hidden="true" /> : <span aria-hidden="true">{target}</span>}
               </div>
-              <p aria-live="polite"><strong>{modelStatus === "loading" ? "Préparation de la reconnaissance" : dynamic ? `Le ${target} est en mouvement` : coach.title}</strong>
-                <span>{modelStatus === "loading" ? "Quelques secondes la première fois." : dynamic ? "Imitez la main, puis passez à la suivante." : coach.detail}</span></p>
-              {result.hand && result.coach && !dynamic && <FingerCheck fingers={result.coach.fingers} />}
+              <p aria-live="polite"><strong>{modelStatus === "loading" ? t.loading : dynamic ? t.moving(target) : coach.title}</strong>
+                <span>{modelStatus === "loading" ? t.loadingDetail : dynamic ? t.movingDetail : coach.detail}</span></p>
+              {result.hand && advice && !dynamic && <FingerCheck fingers={advice.fingers} />}
             </div>
           )}
         </div>
 
-        <aside className="model" aria-label="Lettre à signer">
+        <aside className="model" aria-label={t.model}>
           <div className="model-view">
             {showModel ? <Hand sign={target} turnable /> : <span className="model-letter" aria-hidden="true">{target}</span>}
             {showModel && <span className="model-tag" aria-hidden="true">{target}</span>}
           </div>
           <div className="model-text">
-            <h2>{LETTERS[target].tip}</h2>
-            <p>{LETTERS[target].detail}</p>
+            <h2>{LETTERS[language][target].tip}</h2>
+            <p>{LETTERS[language][target].detail}</p>
           </div>
           <div className="model-actions">
             {!dynamic && (hideModel
-              ? <button className="button is-small is-ghost-light" onClick={() => setPeek(!peek)}>{peek ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}{peek ? "Cacher le modèle" : "Voir le modèle"}</button>
+              ? <button className="button is-small is-ghost-light" onClick={() => setPeek(!peek)}>{peek ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}{peek ? t.hideModel : t.seeModel}</button>
               : null)}
-            <button className="button is-small is-ghost-light" onClick={endless ? () => jump(index + 1) : skip}><SkipForward aria-hidden="true" />{dynamic ? "Lettre suivante" : "Passer"}</button>
+            <button className="button is-small is-ghost-light" onClick={endless ? () => jump(index + 1) : skip}><SkipForward aria-hidden="true" />{dynamic ? t.nextLetter : t.skip}</button>
           </div>
           {result.signing && result.signing !== preferences.hand && (
-            <p className="hand-hint">Vous signez de la main {result.signing}&nbsp;?
-              <button onClick={() => updatePreferences({ hand: result.signing })}>Inverser le modèle</button></p>
+            <p className="hand-hint">{t.otherHand[result.signing]}
+              <button onClick={() => updatePreferences({ hand: result.signing })}>{t.flip}</button></p>
           )}
           {!memory && (
             <label className="switch">
               <input type="checkbox" checked={preferences.help} onChange={(event) => { updatePreferences({ help: event.target.checked }); setPeek(false); }} />
-              <span aria-hidden="true" />Montrer le modèle
+              <span aria-hidden="true" />{t.showModel}
             </label>
           )}
         </aside>
@@ -296,10 +296,10 @@ export function CameraSession({ letters, memory = false, endless = false, title,
 
       {live && result.hand && !dynamic && (
         <dl className="reading">
-          <dt>Ce que lit la caméra</dt>
+          <dt>{t.reading}</dt>
           {result.top3.map(({ label, probability }) => (
             <dd key={label} className={label === target ? "is-target" : ""}>
-              <strong>{label}</strong><i aria-hidden="true"><b style={{ width: `${probability * 100}%` }} /></i><span>{Math.round(probability * 100)} %</span>
+              <strong>{label}</strong><i aria-hidden="true"><b style={{ width: `${probability * 100}%` }} /></i><span>{t.percent(Math.round(probability * 100))}</span>
             </dd>
           ))}
         </dl>

@@ -9,11 +9,18 @@
   .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
   .logo-mark { width: 34px; height: 34px; fill: var(--night); }
   .logo-thumb { fill: var(--turquoise); }
-  .nav { display: flex; gap: 4px; }
+  .nav { display: flex; gap: 4px; margin-left: auto; }
   .nav a { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 99px; font-weight: 620; text-decoration: none; transition: background-color .18s; }
   .nav a:hover { background: var(--mist); }
   .nav a[aria-current] { background: var(--turquoise-soft); }
   .badge { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--yellow); font-size: .8125rem; font-weight: 740; }
+
+  /* FR / EN : une capsule a deux cases, la langue affichee est pleine. */
+  .language { flex: none; display: flex; padding: 3px; border-radius: 99px; background: var(--mist); }
+  .top .language { margin-left: 12px; }
+  .language button { min-width: 44px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 99px; background: none; font-size: var(--text-s); font-weight: 680; transition: background-color .18s; }
+  .language button:hover { background: var(--line); }
+  .language button[aria-pressed="true"] { background: var(--night); color: var(--white); }
 
   /* Accueil */
   .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); width: min(calc(100% - 24px), 1560px); min-height: min(660px, calc(100dvh - 250px)); margin-inline: auto; border-radius: 44px; background: var(--night); color: var(--white); overflow: hidden; isolation: isolate; }
@@ -202,6 +209,9 @@
 
   .lesson.is-finished { background: var(--night); color: var(--white); }
   .is-finished .icon-button { background: rgb(255 255 255 / .16); color: var(--white); }
+  .is-finished .language { background: rgb(255 255 255 / .16); }
+  .is-finished .language button:hover { background: rgb(255 255 255 / .24); }
+  .is-finished .language button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
   .is-finished .lesson-track .is-done { background: var(--turquoise); }
   .finish { place-self: center; display: grid; justify-items: center; gap: 18px; text-align: center; }
   .finish h1 { font-size: var(--title-l); font-weight: 800; letter-spacing: -.04em; }

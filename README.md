@@ -20,9 +20,9 @@
 
 **100% on-device · no image ever leaves the machine · keeps up with a 60 fps camera**
 
-### [▶ Try the live demo](https://timmor77.github.io/Signs/)
+### [▶ Try the live demo](https://timmor77.github.io/Signs/?lang=en)
 
-<sub>Runs with no backend: recognition is client-side, so the demo is the real thing. Needs a webcam; progress stays in your browser.</sub>
+<sub>Runs with no backend: recognition is client-side, so the demo is the real thing. Needs a webcam; progress stays in your browser. The interface is in English and French.</sub>
 
 [Français](README.fr.md) · **English**
 
@@ -46,9 +46,10 @@ This is not a commercial product, nor a claim to "translate sign language". It i
 |:--:|---|---|
 | ✋ | **A 3D hand that spells** | Type a name and watch it signed, letter by letter. Every handshape can be turned around, mirrored for left-handers, and J, P and Z are animated. The recognition model itself checks that each pose reads as the right letter. |
 | 🎥 | **Live recognition** | MediaPipe locates 21 hand landmarks, a 147 KB network reads the letter, a short time average stabilises it. A letter validates once you hold it. |
-| 🧭 | **A coach, not a score** | When the letter is wrong, each finger is compared with the expected pose and you get one instruction: "Extend the index and middle fingers". No extra training data involved. |
+| 🧭 | **A coach, not a score** | When the letter is wrong, each finger is compared with the expected pose and you get one instruction: "Straighten the index and middle fingers". No extra training data involved. |
 | 📚 | **A real curriculum** | 12 short lessons with visual quizzes, comparisons of look-alike letters, and whole words to spell. Nothing is locked. |
 | 🔁 | **Spaced review** | Letters come back after 1, 3, 7, 14, then 30 days, as long as you recall them without the model. The alphabet chart colours in as you learn. |
+| 🌍 | **English and French** | The whole interface and every lesson exist in both languages; the signs are always LSF. The FR / EN button remembers your choice, and a link can set the language: `?lang=en` or `?lang=fr`. Switching never touches your progress. |
 | 🔒 | **Private by design** | The camera transmits nothing, and the published site ships a Content Security Policy that makes the browser refuse to send data anywhere else. |
 | 👤 | **Accounts, optional** | The whole course runs without one — progress is kept on the device and pushed to the account on sign-up, never silently lost. Signing up adds a Django REST API that syncs lessons, letters and practice days across devices. |
 
@@ -210,6 +211,7 @@ Then set the variables documented in `apps/api/.env.example`.
 
 - MediaPipe binaries are copied automatically by `npm run dev` / `npm run build` (see `apps/web/scripts/prepare-assets.mjs`). They are not version-controlled.
 - The dev server is pinned to port 4173 because Django only trusts writes from that origin (`CORS_ALLOWED_ORIGINS`).
+- Every text has an `fr` and an `en` version side by side: `apps/web/src/texts.js` for the interface, `apps/web/src/content/` for the lessons, `apps/web/src/recognition/coach.js` for the live tips. `npm test` fails if one is missing.
 - After changing the ONNX model, run `python -m ml.export_web_weights`: the browser reads the raw weights, not the ONNX file.
 - `cd apps/web && npm run evaluate` measures the shipped recognition code on the bundled reference hands.
 - http://localhost:4173/illustrations/ (development only) shows and exports the illustrations in `apps/web/public/illustrations/`, drawn with the 3D hand.

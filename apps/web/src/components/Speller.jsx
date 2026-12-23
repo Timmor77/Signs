@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Hand } from "../hand/Hand.jsx";
 import { isDynamic } from "../recognition/staticAlphabet.js";
+import { useTexts } from "../store.js";
 
 // La main epelle un mot. Avec `prefers-reduced-motion`, elle attend qu'on
 // choisisse une lettre au lieu de defiler seule.
@@ -22,6 +23,7 @@ export function useSpelling(letters, { pace = 1050, playing = true } = {}) {
 
 // `poster` : la lettre signee s'affiche en geant derriere la main.
 export function Speller({ letters, className = "", secret = false, poster = false }) {
+  const t = useTexts().speller;
   const [playing, setPlaying] = useState(true);
   const [index, setIndex] = useSpelling(letters, { playing });
   const resume = useRef(0);
@@ -35,10 +37,10 @@ export function Speller({ letters, className = "", secret = false, poster = fals
   return (
     <div className={`speller ${poster ? "is-poster" : ""} ${className}`}>
       {poster && <span key={`${index}${letters[index]}`} className={`speller-letter ${letters[index] === "Q" ? "is-q" : ""}`} aria-hidden="true">{letters[index]}</span>}
-      <Hand sign={letters[index]} lift={poster ? 0.07 : 0.05} aside={poster ? 0.15 : 0} label={secret ? `Lettre ${index + 1} du mot` : undefined} />
+      <Hand sign={letters[index]} lift={poster ? 0.07 : 0.05} aside={poster ? 0.15 : 0} label={secret ? t.hidden(index + 1) : undefined} />
       <div className="speller-word">
         {letters.map((letter, i) => (
-          <button key={i} className={i === index ? "is-now" : ""} onClick={() => choose(i)} aria-label={secret ? `Revoir la lettre ${i + 1}` : `Montrer la lettre ${letter}`} aria-pressed={i === index}>
+          <button key={i} className={i === index ? "is-now" : ""} onClick={() => choose(i)} aria-label={secret ? t.replay(i + 1) : t.show(letter)} aria-pressed={i === index}>
             {secret ? <span className="dot" /> : letter}
           </button>
         ))}

@@ -1,3 +1,6 @@
+// Le serveur redige ses messages d'erreur dans la langue de l'interface.
+import { getState } from "./store.js";
+
 const API_ROOT = import.meta.env.VITE_API_URL || "/api";
 
 let csrfToken = null;
@@ -12,7 +15,7 @@ async function ensureCsrf() {
 
 export async function api(path, options = {}, retryingCsrf = false) {
   const method = options.method || "GET";
-  const headers = { ...(options.headers || {}) };
+  const headers = { ...(options.headers || {}), "Accept-Language": getState().language };
   if (options.body && typeof options.body !== "string") {
     headers["Content-Type"] = "application/json";
     options = { ...options, body: JSON.stringify(options.body) };
@@ -29,7 +32,8 @@ export async function api(path, options = {}, retryingCsrf = false) {
   }
   if (!response.ok) {
     const detail = Array.isArray(data.detail) ? data.detail.join(" ") : data.detail;
-    throw new Error(detail || "Une erreur est survenue.");
+    // `detail` : la phrase du serveur, affichable. Une panne reseau n'en a pas.
+    throw Object.assign(new Error(detail || `HTTP ${response.status}`), { detail });
   }
   if (path === "/auth/register/" || path === "/auth/login/" || path === "/auth/logout/") csrfToken = null;
   return data;

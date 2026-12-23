@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpenText, ChartBar, HandWaving, VideoCamera } from "@phosphor-icons/react";
 import { connect, currentUser, loadCatalog, push, signOut } from "./account.js";
 import { AuthDialog } from "./components/AuthDialog.jsx";
-import { FALLBACK_LESSONS } from "./content/catalog.js";
+import { LanguageSwitch } from "./components/LanguageSwitch.jsx";
+import { FALLBACK_LESSONS, localizeLessons } from "./content/catalog.js";
 import { About } from "./pages/About.jsx";
 import { Alphabet, LetterPage } from "./pages/Alphabet.jsx";
 import { Home } from "./pages/Home.jsx";
@@ -12,16 +13,14 @@ import { ProgressPage } from "./pages/Progress.jsx";
 import { Studio } from "./pages/Studio.jsx";
 import { dueLetters } from "./progress.js";
 import { href, parseHash, useHash } from "./router.js";
-import { useStore } from "./store.js";
+import { useStore, useTexts } from "./store.js";
 
 const NAVIGATION = [
-  { page: "lecons", label: "Leçons", icon: BookOpenText },
-  { page: "alphabet", label: "Alphabet", icon: HandWaving },
-  { page: "camera", label: "Caméra", icon: VideoCamera },
-  { page: "progres", label: "Progrès", icon: ChartBar },
+  { page: "lecons", icon: BookOpenText },
+  { page: "alphabet", icon: HandWaving },
+  { page: "camera", icon: VideoCamera },
+  { page: "progres", icon: ChartBar },
 ];
-
-const TITLES = { accueil: "Apprendre l’alphabet de la LSF", lecons: "Leçons", lecon: "Leçon", alphabet: "Alphabet", camera: "Caméra", progres: "Progrès", apropos: "À propos" };
 
 export function Logo() {
   return (
@@ -33,15 +32,16 @@ export function Logo() {
 }
 
 function Navigation({ page, due }) {
+  const t = useTexts();
   return (
-    <nav className="nav" aria-label="Navigation principale">
-      {NAVIGATION.map(({ page: target, label, icon: Icon }) => {
+    <nav className="nav" aria-label={t.site.navigation}>
+      {NAVIGATION.map(({ page: target, icon: Icon }) => {
         const active = page === target || (page === "lecon" && target === "lecons");
         return (
           <a key={target} href={href(target)} aria-current={active ? "page" : undefined}>
             <Icon size={22} weight={active ? "fill" : "regular"} aria-hidden="true" />
-            <span>{label}</span>
-            {target === "progres" && due > 0 && <b className="badge" aria-label={`${due} lettres à revoir`}>{due}</b>}
+            <span>{t.menu[target]}</span>
+            {target === "progres" && due > 0 && <b className="badge" aria-label={t.site.dueLetters(due)}>{due}</b>}
           </a>
         );
       })}
@@ -50,18 +50,20 @@ function Navigation({ page, due }) {
 }
 
 function NotFound() {
+  const t = useTexts().missing;
   return (
     <section className="page">
-      <h1>Cette page n’existe pas</h1>
-      <p className="lead">L’adresse a peut-être changé.</p>
-      <a className="button" href={href()}>Revenir à l’accueil</a>
+      <h1>{t.title}</h1>
+      <p className="lead">{t.lead}</p>
+      <a className="button" href={href()}>{t.back}</a>
     </section>
   );
 }
 
 export function App() {
   const route = parseHash(useHash());
-  const { progress, owner } = useStore();
+  const { progress, owner, language } = useStore();
+  const t = useTexts();
   const [catalog, setCatalog] = useState({ lessons: FALLBACK_LESSONS, online: false });
   const [user, setUser] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
@@ -103,18 +105,26 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [progress, user, owner, catalog.lessons]);
 
-  // Changer d'ecran : remonter en haut et annoncer le titre.
+  // L'onglet et les lecteurs d'ecran suivent l'ecran affiche et sa langue.
+  const letter = route.page === "alphabet" ? route.params[0]?.toUpperCase() : null;
+  const title = letter ? t.alphabet.letter(letter) : t.titles[route.page] ?? t.titles.missing;
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = `${title} — Signs`;
+  }, [title, language]);
+
+  // Changer d'ecran remonte en haut ; changer de langue ne deplace rien.
   const screen = `${route.page}/${route.params.join("/")}`;
   const first = useRef(true);
   useEffect(() => {
-    document.title = route.page === "alphabet" && route.params[0] ? `Lettre ${route.params[0].toUpperCase()} — Signs` : `${TITLES[route.page] ?? "Page introuvable"} — Signs`;
     if (first.current) { first.current = false; return; }
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
-  }, [screen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [screen]);
 
   const due = useMemo(() => dueLetters(progress).length, [progress]);
   const immersive = route.page === "lecon";
+  const lessons = useMemo(() => localizeLessons(catalog.lessons, language), [catalog.lessons, language]);
   const account = catalog.online ? {
     user,
     syncFailed,
@@ -123,9 +133,9 @@ export function App() {
   } : null;
 
   const pages = {
-    accueil: () => <Home lessons={catalog.lessons} />,
-    lecons: () => <PathPage lessons={catalog.lessons} />,
-    lecon: () => <LessonPage key={route.params[0]} lessons={catalog.lessons} slug={route.params[0]} />,
+    accueil: () => <Home lessons={lessons} />,
+    lecons: () => <PathPage lessons={lessons} />,
+    lecon: () => <LessonPage key={route.params[0]} lessons={lessons} slug={route.params[0]} />,
     alphabet: () => (route.params[0] ? <LetterPage letter={route.params[0].toUpperCase()} /> : <Alphabet />),
     camera: () => <Studio key={screen} mode={route.params[0]} value={route.params[1]} />,
     progres: () => <ProgressPage account={account} />,
@@ -134,20 +144,21 @@ export function App() {
 
   return (
     <div className={`app ${immersive ? "is-immersive" : ""}`}>
-      <a className="skip-link" href="#contenu" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>Aller au contenu</a>
+      <a className="skip-link" href="#contenu" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>{t.site.skip}</a>
       {!immersive && (
         <header className="top">
-          <a className="logo" href={href()} aria-label="Signs, accueil"><Logo /><span>Signs</span></a>
+          <a className="logo" href={href()} aria-label={t.site.home}><Logo /><span>Signs</span></a>
           <Navigation page={route.page} due={due} />
+          <LanguageSwitch />
         </header>
       )}
       <main id="contenu" ref={main} tabIndex={-1}>{(pages[route.page] ?? (() => <NotFound />))()}</main>
       {!immersive && (
         <footer className="foot">
-          <p>Signs est un projet libre pour apprendre l’alphabet de la langue des signes française.</p>
+          <p>{t.site.description}</p>
           <ul>
-            <li><a href={href("apropos")}>À propos et crédits</a></li>
-            <li><a href="https://github.com/Timmor77/Signs" target="_blank" rel="noreferrer">Code source</a></li>
+            <li><a href={href("apropos")}>{t.site.credits}</a></li>
+            <li><a href="https://github.com/Timmor77/Signs" target="_blank" rel="noreferrer">{t.site.source}</a></li>
           </ul>
         </footer>
       )}

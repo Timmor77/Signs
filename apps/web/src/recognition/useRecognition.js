@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { texts } from "../store.js";
 import { loadRecognition } from "./client.js";
-import { coachLetter, measureHand } from "./coach.js";
+import { measureHand } from "./coach.js";
 import { HAND_CONNECTIONS, PredictionSmoother, topK } from "./staticAlphabet.js";
 
 // La pose doit etre tenue ce temps-la, avec au moins cette probabilite.
 export const HOLD_MS = 700;
 const MIN_CONFIDENCE = 0.6;
 
-const EMPTY = { hand: false, lost: false, letter: null, confidence: 0, hold: 0, matching: false, top3: [], coach: null, fps: 0, signing: null };
+const EMPTY = { hand: false, lost: false, letter: null, confidence: 0, hold: 0, matching: false, top3: [], measure: null, fps: 0, signing: null };
 
 // Nombre d'images d'affilee avant de croire qu'on signe de l'autre main.
 const HAND_FRAMES = 45;
@@ -63,7 +64,7 @@ export function useRecognition(target, { onHeld, turn = 0 } = {}) {
       setModelStatus("ready");
       return ready;
     }).catch((error) => {
-      console.error("Chargement de la reconnaissance impossible", error);
+      console.error(texts().console.loadFailed, error);
       setModelStatus("error");
       return null;
     });
@@ -104,7 +105,7 @@ export function useRecognition(target, { onHeld, turn = 0 } = {}) {
           publish(reading, performance.now());
         } catch (error) {
           failures += 1;
-          if (failures === 1) console.error("Lecture de l’image impossible", error);
+          if (failures === 1) console.error(texts().console.readFailed, error);
           if (failures > 20) { running.current = false; setModelStatus("error"); return; }
         }
       }
@@ -138,7 +139,7 @@ export function useRecognition(target, { onHeld, turn = 0 } = {}) {
       const hold = matching ? Math.min(1, (now - heldFrom.current) / HOLD_MS) : 0;
       drawHand(canvas, video, reading.landmarks, matching);
       const measure = measureHand(reading.world, reading.landmarks, video.videoWidth / video.videoHeight);
-      setResult({ hand: true, lost: false, letter: label, confidence, hold, matching, top3: topK(smoothed), coach: coachLetter(wanted, measure, label), fps, signing });
+      setResult({ hand: true, lost: false, letter: label, confidence, hold, matching, top3: topK(smoothed), measure, fps, signing });
       if (hold >= 1) {
         heldFrom.current = null;
         held?.(wanted, confidence);

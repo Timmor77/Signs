@@ -27,3 +27,22 @@ export const FALLBACK_LESSONS = [
   { id: 11, slug: "vocabulaire", title: "Épeler des mots", subtitle: "Enchaîner les lettres sans s’arrêter", duration_minutes: 8, order: 11 },
   { id: 12, slug: "revision", title: "Révision guidée", subtitle: "Les lettres qui se ressemblent", duration_minutes: 8, order: 12 },
 ];
+
+// Titres anglais, par `slug`. Le serveur ne connait que les titres francais : la
+// traduction se fait ici, que le catalogue vienne de Django ou de cette liste.
+export const ENGLISH_TITLES = {
+  "bienvenue-lsf": { title: "Welcome to LSF", subtitle: "The language and its history" },
+  "premiers-gestes": { title: "First steps", subtitle: "Placing and framing your hand" },
+  "formes-base": { title: "Basic shapes", subtitle: "Fist, flat hand, rounded hand" },
+  "alphabet-lsf": { title: "The LSF alphabet", subtitle: "All 26 letters at a glance" },
+  "lettres-a-f": { title: "Letters A to F", subtitle: "Including two shown in profile" },
+  "lettres-g-l": { title: "Letters G to L", subtitle: "Including H, specific to LSF" },
+  "lettres-m-r": { title: "Letters M to R", subtitle: "Changing which way the hand points" },
+  "lettres-s-z": { title: "Letters S to Z", subtitle: "The easiest ones to mix up" },
+  nombres: { title: "Counting to nine", subtitle: "The thumb comes first" },
+  "se-presenter": { title: "Introducing yourself", subtitle: "Spelling your name" },
+  vocabulaire: { title: "Spelling words", subtitle: "Linking letters without stopping" },
+  revision: { title: "Guided review", subtitle: "Letters that look alike" },
+};
+
+export const localizeLessons = (lessons, language) => (language === "en" ? lessons.map((lesson) => ({ ...lesson, ...ENGLISH_TITLES[lesson.slug] })) : lessons);
