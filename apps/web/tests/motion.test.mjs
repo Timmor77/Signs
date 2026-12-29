@@ -100,3 +100,61 @@ test("une image floue n'interrompt pas le geste, une vraie absence si", () => {
   assert.equal(finish(400), true);
   assert.equal(finish(900), false);
 });
+
+// Rejoue le meme trajet de Z avec une pose fermee pendant une partie du geste.
+// On aligne aussi le bout de l'index : le trajet geometrique seul ne distingue
+// alors plus ce geste d'un Z correct.
+function playZWithClosedHand({ closedDuring, hold = 1200, interval = 33, speed = 1, left = false, alignTip = true }) {
+  const reader = new MotionReader("Z");
+  const { arm, stroke } = MOTION_DETAILS.Z;
+  const states = [];
+  for (let now = 0; now <= hold + 3 * stroke / speed + 450; now += interval) {
+    const at = Math.min(3, Math.max(0, (now - hold) * speed / stroke));
+    const pose = motionPose(LETTER_POSES.Z, MOTIONS.Z, arm, at);
+    const correct = film(pose, { left });
+    let reading = correct;
+    if (closedDuring(at, now)) {
+      reading = film(LETTER_POSES.S, { left, shift: pose.shift });
+      if (alignTip) {
+        const dx = correct.landmarks[8].x - reading.landmarks[8].x;
+        const dy = correct.landmarks[8].y - reading.landmarks[8].y;
+        reading.landmarks = reading.landmarks.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy }));
+      }
+    }
+    states.push(reader.push({ ...reading, now }));
+  }
+  return states;
+}
+
+test("tenir l'index leve puis tracer un Z avec le poing ne valide pas", () => {
+  for (const interval of [16, 33, 66, 100]) {
+    for (const speed of [0.6, 1, 1.6]) {
+      for (const left of [false, true]) {
+        for (const alignTip of [false, true]) {
+          const options = { hold: 2300, interval, speed, left, alignTip, closedDuring: (_, now) => now > 2300 };
+          assert.ok(!passes(playZWithClosedHand(options)), JSON.stringify(options));
+        }
+      }
+    }
+  }
+});
+
+test("tenir la pose avant ou apres ne compense pas un trait entier au poing", () => {
+  for (const left of [false, true]) {
+    for (const start of [0, 1, 2]) {
+      const options = { left, closedDuring: (at) => at > start && at < start + 1 };
+      assert.ok(!passes(playZWithClosedHand(options)), `trait ${start + 1}, gauche : ${left}`);
+    }
+  }
+});
+
+test("une breve perte de la forme de l'index pendant un Z reste toleree", () => {
+  for (const interval of [16, 33, 66, 100]) {
+    for (const left of [false, true]) {
+      for (const start of [0.1, 1.15, 2.1]) {
+        const options = { hold: 300, interval, left, closedDuring: (at) => at > start && at < start + 0.25 };
+        assert.ok(passes(playZWithClosedHand(options)), `intervalle ${interval}, gauche : ${left}, position ${start}`);
+      }
+    }
+  }
+});

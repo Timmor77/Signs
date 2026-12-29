@@ -148,7 +148,7 @@ function readTilt(frames) {
 // le point le plus haut du trait qui part de la : la main qui se leve avant de
 // tracer ne fait pas partie de la lettre.
 function corners(frames, palm) {
-  const path = frames.map((frame) => ({ x: frame.tip.x / palm, y: frame.tip.y / palm }));
+  const path = frames.map((frame, index) => ({ x: frame.tip.x / palm, y: frame.tip.y / palm, index }));
   const found = [path[0]];
   let extreme = path[0];
   let way = 0;
@@ -164,7 +164,7 @@ function corners(frames, palm) {
     }
   }
   const turns = [...found, extreme];
-  return turns.map((point, i) => ({ ...point, top: Math.min(...path.slice(path.indexOf(point), path.indexOf(turns[i + 1] ?? point) + 1).map((p) => p.y)) }));
+  return turns.map((point, i) => ({ ...point, top: Math.min(...path.slice(point.index, (turns[i + 1] ?? point).index + 1).map((p) => p.y)) }));
 }
 
 // Les `lengths.length` traits entre ces points forment-ils le debut d'un Z ?
@@ -192,7 +192,23 @@ function readStrokes(frames) {
     for (const end of [lengths.length, lengths.length - 1]) {
       if (end < count) continue;
       const strokes = lengths.slice(end - count, end);
-      if (!looksLikeZ(turns.slice(end - count, end + 1), strokes)) continue;
+      const points = turns.slice(end - count, end + 1);
+      if (!looksLikeZ(points, strokes)) continue;
+      // Au moins la moitie de l'avance horizontale de chaque trait doit
+      // se faire index tendu. Tenir une pose immobile ne compense pas
+      // un trait au poing ; une transition entre deux formes compte a moitie.
+      if (points.slice(1).some((point, i) => {
+        const start = points[i].index;
+        const direction = Math.sign(strokes[i]);
+        let total = 0;
+        let pointing = 0;
+        for (let j = start + 1; j <= point.index; j++) {
+          const advance = Math.max(0, direction * (frames[j].tip.x - frames[j - 1].tip.x));
+          total += advance;
+          pointing += advance * (Number(frames[j].pointing) + Number(frames[j - 1].pointing)) / 2;
+        }
+        return pointing < total * 0.5;
+      })) continue;
       if (strokes[0] < 0) return { strokes: count, reversed: false };
       if (count === 3) reversed = true;
     }
